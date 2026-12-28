@@ -1,26 +1,13 @@
-import {createServiceWatch,sceneForStill} from "./object-stories.js";
-
 // The stage is mounted only for a user-initiated viewing session.
 export function createLook({React,asset,button,Modal}){
  const {createElement:h,useState,useRef,useEffect}=React;
  const empty={x:0,y:0};
- const ServiceWatch=createServiceWatch({React,asset});
- return function Look({id,slides,index,set,move,label,startShow}){
+ return function Look({slides,index,set,move,label,startShow}){
    const [playing,play]=useState(startShow);
    const [zoom,scale]=useState(1);
    const [delta,pan]=useState(empty);
    const stage=useRef(null),drag=useRef(null);
    const active=slides[index];
-   const [film,watch]=useState(false);
-   const seekButton=useRef(null),returning=useRef(false);
-   const clip=id==="autoservice"?sceneForStill(active[0]):null;
-   const back=()=>{returning.current=true;watch(false)};
-   useEffect(()=>{
-     if(!film&&returning.current){
-       returning.current=false;
-       seekButton.current?.focus({preventScroll:true});
-     }
-   },[film]);
    const clear=()=>{drag.current=null;scale(1);pan(empty)};
    const stop=()=>{clear();play(false)};
    const change=n=>{stop();move(n)};
@@ -66,19 +53,14 @@ export function createLook({React,asset,button,Modal}){
      if(zoom===1&&Math.abs(dx)>44&&Math.abs(dx)>Math.abs(e.clientY-d.y)) change(dx<0?1:-1);
      drag.current=null;
    }
-   if(film&&clip)return h(Modal,{title:"Внутри автосервиса",dismiss:()=>set(null),compact:true},
-      h(ServiceWatch,{start:clip.seconds,poster:active[0],back,number:index+1}));
    return h(Modal,{title:label+" "+(index+1)+" из "+slides.length,dismiss:()=>set(null),keys},
     h("figure",{className:"gl-large look","data-image":active[0]},
       h("div",{ref:stage,className:"look-stage","data-zoom":zoom,onPointerDown:pointer,onPointerMove:moveImage,
         onPointerUp:release,onLostPointerCapture:()=>drag.current=null,onDoubleClick:()=>resize(zoom===1?2:1)},
        h("img",{src:asset(active[0]),alt:active[1],draggable:false,
          style:{transform:"translate("+delta.x+"px,"+delta.y+"px) scale("+zoom+")"}})),
-      h("div",{className:clip?"look-tools sv-timed":"look-tools"},
+      h("div",{className:"look-tools"},
         slides.length>1&&h("button",{type:"button","aria-pressed":playing,onClick:flip},playing?"Пауза":"Слайд-шоу"),
-        clip&&h("button",{type:"button",ref:seekButton,className:"sv-moment",onClick:()=>{play(false);watch(true)}},
-         h("svg",{width:13,height:13,viewBox:"0 0 14 14",fill:"currentColor","aria-hidden":true},h("path",{d:"M2 1v12l10-6Z"})),
-         "В видео · "+clip.time),
         h("div",null,button("minus","Уменьшить изображение",()=>resize(zoom-1),{disabled:zoom===1}),
          h("button",{type:"button","aria-label":"Вернуть исходный размер",onClick:stop},zoom+"×"),
          button("plus","Увеличить изображение",()=>resize(zoom+1),{disabled:zoom===3}))),

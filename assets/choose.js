@@ -84,7 +84,7 @@ export function createChooser({React,asset,saveFile}){
      h("a",{href:r.href,onClick:()=>{
        toggle(false);
        if(location.hash===r.href)window.dispatchEvent(new Event("hashchange"));
-     }},r.id==="abk"?"Концепция":r.key==="garage"?"Схема 3D":r.key==="service"?"К видео":"На плане",mark("next")),
+     }},r.id==="abk"?"Концепция":r.key==="garage"?"Схема 3D":r.key==="service"?"Фасад в 3D":"На плане",mark("next")),
      h("button",{type:"button","aria-pressed":checked,disabled:!checked&&count>=3,onClick:()=>toggleRoom(r),
        "aria-label":(checked?"Убрать из подборки":"Добавить в подборку")+" · "+r.name+" · "+r.extent},
        mark(checked?(mode?"close":"check"):"plus"),mode?"Убрать":checked?"Выбрано":"В подборку")));

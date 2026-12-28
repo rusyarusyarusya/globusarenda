@@ -86,3 +86,6 @@ header[data-site="abk"] .bar .phone svg { background: #a7e7d6; color: #10423d; }
 .project-catalog .section-head { flex-wrap:wrap; row-gap:12px; }
 .project-guide { display:inline-flex; align-items:center; min-height:44px; padding:10px 16px; gap:10px; background:var(--project-panel,#fff1bd); color:var(--project-ink,#171916); border-radius:14px; font-size:14px; font-weight:760; }
 .project-guide:hover { text-decoration:underline; text-underline-offset:4px; }
+
+.project-card[data-kind="auto"] .project-thumb { background: linear-gradient(140deg,#3b4751,#171c22); }
+.project-card[data-kind="auto"] .project-thumb .project-art { object-fit:contain; height:100%; width:100%; }

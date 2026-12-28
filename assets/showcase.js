@@ -159,13 +159,13 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const active = slides[current];
     return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
-        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Внутри автосервиса":id==="abk"?"Пример офиса":id==="magnum-1"?"Залы и входы":property.name),
+        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Стоянка и автосервис":id==="abk"?"Пример офиса":id==="magnum-1"?"Залы и входы":property.name),
         (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts})),
       isMain && !real.length && h(Sources,{property}),
       h("div",{className:"gl-gallery-head"},
         tabs.length>1 ? h("div",{className:"gl-switch",role:"group","aria-label":"Материалы объекта"},
           tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>{choose(i);expand(false);}},t[1]+" · "+t[2].length))) :
-          h("h3",null,mode==="photos"?id==="autoservice"?"Кадры из видео · "+slides.length:"Фотографии объекта":isMain?"3D-виды торгового центра":id==="abk"?"Три зоны офиса":id==="magnum-1"?"Два ракурса":"Виды по проекту"),
+          h("h3",null,mode==="photos"?id==="autoservice"?"Съёмка на объекте":"Фотографии объекта":isMain?"3D-виды торгового центра":id==="abk"?"Три зоны офиса":id==="magnum-1"?"Два ракурса":"Виды по проекту"),
         mode==="renders" && !isMain && h("p",{className:"gl-lead"},id==="abk"?"Вариант для обсуждения. Планировка АБК пока не утверждена.":id==="magnum-1"?"3D-эскиз без масштаба. Площади предварительные.":"Архитектурные визуализации. Вид здания после открытия может отличаться."),
         mode==="renders" && isMain && h("p",{className:"gl-lead"},"Выберите ракурс, чтобы рассмотреть его крупнее.")),
       slides.length>1 && h("button",{type:"button",className:"look-open",onClick:()=>{autoplay(true);set(0)}},
@@ -175,7 +175,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
           img(slide),h("span",null,slide[1],icon("expand"))))),
       slides.length>5 && h("button",{className:"gl-more","aria-expanded":all,onClick:()=>expand(!all)},all ? "Свернуть галерею" : "Показать все кадры · "+slides.length,icon(all?"minus":"plus")),
       isMain && real.length>0 && h(Sources,{property}),
-      active && h(Look,{id,slides,index:current,set,move,label,startShow}));
+      active && h(Look,{slides,index:current,set,move,label,startShow}));
   }
 
   function Model({expanded, enlarge, view, setView}) {

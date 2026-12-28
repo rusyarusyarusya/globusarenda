@@ -13,16 +13,17 @@ async function image(src) {
 
 export async function renderCard({id, zone, contacts, asset}) {
   const river = id === "naberezhnaya";
-  const ink = river ? "#073f57" : "#171916";
-  const accent = river ? "#9be8f2" : "#ffcf32";
+  const auto=id==="autoservice",magnum=id==="magnum-1";
+  const ink = river ? "#073f57" : magnum ? "#482812" : "#171916";
+  const accent = river ? "#9be8f2" : magnum ? "#ffc08c" : "#ffcf32";
   const cover = published[id]?.[0];
   const [facade, logo, qr, photo] = await Promise.all([
-    image(asset(river ? "river-front.webp" : "facade.png")),
+    auto?Promise.all(["01","03","05"].map(n=>image(asset("service-"+n+".webp")))):image(asset(magnum?"assets/magnum.svg":river ? "river-front.webp" : "facade.png")),
     image(asset(river ? "brand-river.svg" : "brand.svg")),
     QRCode.toDataURL(publicLink(id,zone),{
       errorCorrectionLevel:"M", scale:7, margin:4, color:{dark:ink,light:"#ffffff"}
     }).then(image),
-    cover && image(asset(cover[0])).catch(()=>null),
+    !auto && cover && image(asset(cover[0])).catch(()=>null),
     document.fonts.ready
   ]);
   const canvas = document.createElement("canvas");
@@ -43,17 +44,27 @@ export async function renderCard({id, zone, contacts, asset}) {
     c.fillText(text,x,y);
   };
   const sky = c.createLinearGradient(0,0,920,910);
-  sky.addColorStop(0,river ? "#e9fdfb" : "#fff4c4");
+  sky.addColorStop(0,river ? "#e9fdfb" : magnum ? "#fff3e6" : "#fff4c4");
   sky.addColorStop(1,accent);
   rect(0,0,1080,1350,0,sky);
   c.drawImage(logo,54,50,79,79);
   line("Глобус",149,91,45);
   line("А Р Е Н Д А",151,121,20);
   line("Н А Д Ы М",1016,103,29,800,ink,300,"right");
-  line(river ? "Globus на Набережной" : "Globus на Заводской",58,246,91);
-  line(river ? "ул. Набережная им. Оруджева, 26А" : "ул. Заводская, 1/5",62,313,41,600);
+  line(magnum?"Магнум 1":auto?"Тёплая стоянка и автосервис":river ? "Globus на Набережной" : "Globus на Заводской",58,246,91);
+  line(magnum?"Торговые помещения":auto?"Подготовка к открытию":river ? "ул. Набережная им. Оруджева, 26А" : "ул. Заводская, 1/5",62,313,41,600);
   // The two transparent exports have different amounts of padding.
-  if (photo) {
+  if (auto) {
+    facade.forEach((pic,i)=>{
+      const left=60+325*i,w=310,h=380;
+      const visible=pic.width*h/w;
+      c.save();rect(left,341,w,h,24,"#fff");c.clip();
+      c.drawImage(pic,0,(pic.height-visible)*(i===0?.26:.5),pic.width,visible,left,341,w,h);
+      c.restore();
+    });
+  } else if(magnum){
+    c.drawImage(facade,225,320,630,406);
+  } else if (photo) {
     const k=Math.min(952/photo.naturalWidth,352/photo.naturalHeight);
     const w=Math.round(photo.naturalWidth*k), h=Math.round(photo.naturalHeight*k);
     const x=Math.round(540-w/2), y=Math.round(537-h/2);
@@ -64,12 +75,14 @@ export async function renderCard({id, zone, contacts, asset}) {
     c.restore();
   } else if (river) c.drawImage(facade,14,207,1052,631);
   else c.drawImage(facade,-48,263,1176,530);
-  line(photo ? cover[1] : river ? "3D по проекту" : "3D-визуализация",1016,756,23,600,ink,950,"right");
+  line(magnum?"Иллюстрация проекта":auto?"Кадры из автосервиса":photo ? cover[1] : river ? "3D по проекту" : "3D-визуализация",1016,756,23,600,ink,950,"right");
 
   rect(0,795,1080,555,[48,48,0,0],ink);
-  const heading = zone ? zone.name+" · "+zone.area+" м²" : river ? "Обсудим аренду заранее" : "Торговое помещение";
+  const heading = zone ? zone.name+" · "+zone.area+" м²" : auto?"Бокс и помещения на двух этажах":magnum?"80 м² и 30 м²":river ? "Обсудим аренду заранее" : "Две зоны на плане";
   line(heading,60,899,64,800,"white");
-  const note = !river ? "Между «Тундрой» и входом в «Монетку»"
+  const note = auto?"На сайте — видеообзор и 3D-эскиз каркаса гаражей."
+    :magnum?"Площади по эскизу. Доступность уточним при обращении."
+    :!river ? "Витрина у «Тундры» и зона справа от «Монетки»"
     : zone?.id==="islands" ? "Площадь всей зоны по проекту. Размер острова обсудим."
     : zone ? "Площадь по проекту. Уточните доступность и условия."
     : "Кафе, магазин, торговые залы и места для островов";

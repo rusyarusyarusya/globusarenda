@@ -69,10 +69,10 @@ export function createPortfolio({ createElement: h, Art, asset, Arrow, icons }) 
       h("h2", null, project ? "Другие объекты" : "Будущие проекты"),
       h("a", {
         className: "project-guide",
-        href: asset("Globus-guide.pdf"),
-        download: "Глобус-обзор-двух-ТЦ.pdf",
-        "aria-label": "Скачать обзор ТЦ на Заводской и Набережной в PDF",
-      }, "Обзор двух ТЦ · PDF", h("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},
+        href: asset("Globus-catalog.pdf"),
+        download: "Глобус-каталог.pdf",
+        "aria-label": "Скачать каталог объектов в PDF",
+      }, "Каталог объектов · PDF", h("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},
         h("path",{d:"M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"})))),
     h("div", { className: "project-cards" },
       visible.map(item => h(Card, { key: item.id, item }))));

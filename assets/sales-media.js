@@ -10,7 +10,20 @@ export const visit = {
   galleryTitle: "Снимки посетителей",
   galleryText: "Посмотрите фасад и зал кафе в карточке «Глобуса».",
   galleryLink: "Открыть фото на Яндекс Картах",
-  arrival: "Войдите под красным козырьком и поверните направо. Витрина слева, сразу за «Тундрой», по пути в «Монетку».",
+  zones: [
+    {
+      title: "Зона 1 · Витрина в коридоре",
+      description: "Войдите под красным козырьком и поверните направо. Витрина будет слева за «Тундрой», перед входом в «Монетку».",
+      action: "Запросить просмотр витрины",
+      request: "Хочу посмотреть витрину между «Тундрой» и «Монеткой». Когда можно встретиться?",
+    },
+    {
+      title: "Зона 2 · Справа от «Монетки»",
+      description: "На эскизе рядом обозначен дополнительный вход. До просмотра уточните, доступно ли помещение и где вход для посетителей.",
+      action: "Уточнить доступность и вход",
+      request: "Интересует зона 2 справа от «Монетки». Доступна ли она для аренды? Где вход для посетителей и когда можно посмотреть помещение?",
+    },
+  ],
   checklist: [
     ["Витрина и вход", "Измерьте ширину витрины и дверей. Уточните, где разместить вывеску."],
     ["Оборудование", "Сверьте габариты, доступную мощность и точки подключения."],
@@ -61,8 +74,10 @@ export async function viewingKit(property, asset) {
     }
   }
   const qr = bytes(await QR.toDataURL(visit.gallery, {width:560, margin:4, errorCorrectionLevel:"M"}));
-  const email = "mailto:" + property.email +
-    "?subject=" + encodeURIComponent("Просмотр помещения · " + property.address) +
-    "&body=" + encodeURIComponent("Здравствуйте! Хочу посмотреть помещение между «Тундрой» и «Монеткой». Когда можно встретиться?");
-  return {pages, qr, email};
+  const draft = (subject,body) => "mailto:"+property.email+
+    "?subject="+encodeURIComponent(subject+" · "+property.address)+
+    "&body="+encodeURIComponent("Здравствуйте! "+body);
+  const email = draft("Просмотр помещения","Хочу обсудить варианты аренды в ТЦ «Глобус». Когда можно договориться о просмотре?");
+  const zones = visit.zones.map(zone => ({...zone,email:draft(zone.title,zone.request)}));
+  return {pages, qr, email, zones};
 }

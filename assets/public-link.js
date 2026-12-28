@@ -2,5 +2,5 @@
 const site = "https://rusyarusyarusya.github.io/globusarenda/";
 export function publicLink(id, zone) {
   if (id === "globus") return site;
-  return site + "#project-" + id + (zone ? "/plan/" + zone.id : "");
+  return site + "#project-" + id + (zone ? "/plan/" + (id==="magnum-1"?zone.area:zone.id) : "");
 }

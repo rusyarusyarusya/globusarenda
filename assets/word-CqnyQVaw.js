@@ -78,7 +78,7 @@ async function mw(property, answers) {
     ...publicPage(1,"Помещение по пути в «Монетку»",address),
     cw([3570,Y-3570],[
       $(3570,[
-        Q(ow("Сдаётся в аренду",J),9),
+        Q(ow("Зона 1   /   Аренда",J),9),
         Q(X("Торговая площадь с\u00a0витриной",17,true),8),
         Q(X("Между «Тундрой» и входом в\u00a0продуктовый магазин.",11),8),
         Q(Z(site+"#plan","Посмотреть в 3D",10,J,true))
@@ -99,7 +99,7 @@ async function mw(property, answers) {
         Q(X("Предложите ставку и удобный срок. Размер платежей и дату передачи согласуем вместе.",10.5))
       ],paper,12,13)
     ]),
-    aw(13),Q(X("Расположение в торговом центре",14,true),7),
+    aw(13),Q(X("Две зоны на плане",14,true),7),
     plan,aw(13),brandContact(),aw(10),footer()
   ];
 
@@ -131,19 +131,22 @@ async function mw(property, answers) {
         Q(X(visit.galleryText,11,false,ew),10),
         Q(Z(visit.gallery,visit.galleryLink,11,TC,true))
       ],J,14,16),
-      $(2750,[center(sw(kit.qr,142))],J,12)
+      $(2750,[center(sw(kit.qr,120))],J,8)
     ]),
-    aw(17),Q(X("Как найти помещение",15,true),7),
-    Q(X(visit.arrival,11),property.loadingNote?6:14),
-    ...(property.loadingNote?[Q(X(property.loadingNote,10,false,tw),14)]:[]),
-    Q(X("Что проверить на месте",15,true),9),
+    aw(10),
+    cw([fw,fw],kit.zones.map(({title,description,action,email},index)=>
+      $(fw,[Q(X(title,12,true),5),Q(X(description,10),5),
+        Q(Z(email,action,10,J,true))],index?paper:light,9,12))),
+    aw(9),
+    ...(property.loadingNote?[Q(X(property.loadingNote,10,false,tw),8)]:[]),
+    Q(X("Что проверить на месте",15,true),8),
     cw([3390,Y-3390],...visit.checklist.map(([title,description],index)=>[
       $(3390,[Q(X("☐   "+title,11,true))],index%2?paper:light,10,11),
       $(Y-3390,[Q(X(description,10.5))],index%2?"F9F9F6":"FFFCF2",10,12)
     ])),
-    aw(15),Q(X("Заметки после осмотра",11,true),6),
-    cw([Y],[$(Y,[Q(editableAnswer(100,"Мои заметки",""))],paper,17,12)]),
-    aw(15),cw([Y-4100,4100],[
+    aw(12),Q(X("Заметки после осмотра",11,true),6),
+    cw([Y],[$(Y,[Q(editableAnswer(100,"Мои заметки",""))],paper,13,12)]),
+    aw(12),cw([Y-4100,4100],[
       $(Y-4100,[Q(Z(kit.email,visit.booking,14,J,true),6),Q(Z(kit.email,property.email,11))],TC,14,16),
       $(4100,[Q(Z(phone,property.phone,14,J,true),6,dw),
         Q(Z(property.vk,property.vk.replace(/^https?:\/\//,""),11),0,dw)],TC,14,16)
@@ -167,7 +170,7 @@ async function mw(property, answers) {
         $(Y-left,[Q(editableAnswer(i+1,name,value,price))],price?light:i%2?paper:"FCFCFA",pad,12)
       ];
     })),
-    aw(16),Q(X("Сохраните файл и приложите его к письму. Можно прислать свой вариант договора.",10,false,tw),12),
+    aw(16),Q(X("В пожеланиях укажите номер зоны. Сохраните файл и приложите его к письму.",10,false,tw),12),
     cw([fw,fw],[
       $(fw,[Q(ow("Обсудить аренду",J),7),Q(Z(mail,property.email,13,J,true),5),Q(Z(phone,property.phone,11))],TC,13,14),
       $(fw,[Q(ow("Как добраться",TC),7),
@@ -235,7 +238,7 @@ function wordLocationPlan(property) {
     type:"png",data:canvas.toDataURL("image/png"),
     transformation:{width,height:Math.round(width*l.height/l.width)},
     altText:{name:"План помещений",title:"Схема без масштаба",description:
-      "Напротив общего входа находится кафе Globus Music Hall. Поверните направо. Слева будет «Тундра», затем свободное помещение. В торце коридора вход в «Монетку»."}
+      "Пунктир ведёт от общего входа к зоне 1 между «Тундрой» и «Монеткой». Зона 2 справа от «Монетки». Доступность и вход уточните до просмотра."}
   });
 }
 

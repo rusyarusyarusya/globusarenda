@@ -1,3 +1,5 @@
+import { createStories } from "./object-stories.js";
+import { projects } from "./projects.js";
 import { publicLink } from "./public-link.js";
 import { createAttachments } from "./proposal-photos.js";
 import { photos, published, illustrations, yandexPhotos, yandexWidget } from "./media.js";
@@ -58,7 +60,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const [status,feedback]=useState("");
     const input=useRef(null);
     const url=publicLink(id,zone);
-    const title=(id==="globus" ? "Globus на Заводской" : "Globus на Набережной")+
+    const title=projects.find(item=>item.id===id).name+
       (zone ? " · "+zoneTitle(zone) : "");
     useEffect(()=>{
       let cancelled=false, src;
@@ -87,15 +89,15 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     };
     return h(Modal,{title:zone ? "Поделиться зоной" : "Поделиться объектом",dismiss,compact:true},
       h("div",{className:"gl-send-card","data-project":id},
-        card ? h("img",{src:card.src,alt:"Карточка с адресом, контактами по аренде и QR-кодом"}) :
+        card ? h("img",{src:card.src,alt:"Карточка объекта с контактами по аренде и QR-кодом"}) :
           h("div",{role:"status"},card===false ? "Карточку создать не удалось. Можно отправить ссылку." : "Готовим карточку…"),
         h("div",null,h("h3",null,title.replace(" м²","\u00a0м²")),
-          h("p",null,zone?"Ссылка и QR-код откроют выбранную зону на плане.":"Ссылка и QR-код откроют страницу объекта с планом и материалами по аренде."),
+          h("p",null,zone?"Ссылка и QR-код откроют выбранную зону на плане.":"Ссылка и QR-код откроют страницу объекта с материалами по аренде."),
           h("input",{type:"text",readOnly:true,value:url,ref:input,"aria-label":"Прямая ссылка",onFocus:e=>e.target.select()}),
           h("button",{className:"btn primary",onClick:copy},"Скопировать ссылку",icon("copy")),
           h("button",{className:"btn secondary",disabled:!card,onClick:()=>saveFile(card.blob,title.replaceAll(" · ","-")+".png")},"Скачать карточку PNG",icon("download")),
           !!navigator.share && h("button",{className:"btn secondary",onClick:share},"Отправить ссылку",icon("share")),
-          h("a",{className:"gl-inline",href:asset("Globus-guide.pdf"),download:"Глобус-обзор-двух-ТЦ.pdf"},"Обзор двух ТЦ · PDF",icon("download")),
+          h("a",{className:"gl-inline",href:asset("Globus-catalog.pdf"),download:"Глобус-каталог.pdf"},"Каталог объектов · PDF",icon("download")),
           h("small",{role:"status"},status))));
   }
 
@@ -142,17 +144,17 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const shown = all ? slides : slides.slice(0,5);
     const move = step => set(index => (index + slides.length + step) % slides.length);
     const img = (slide, large=false) => h("img",{src:asset(slide[0]),loading:large?"eager":"lazy",alt:large?slide[1]:"",decoding:"async", draggable:false});
-    const label = mode==="photos" ? "Фотография" : "Визуализация";
+    const label = mode==="photos" ? id==="autoservice"?"Кадр":"Фотография" : "Визуализация";
     const active = slides[current];
     return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
-        h("h2",null,isMain ? "Глобус на Заводской" : property.name),
+        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Внутри автосервиса":property.name),
         (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts})),
       isMain && !real.length && h(Sources,{property}),
       h("div",{className:"gl-gallery-head"},
         tabs.length>1 ? h("div",{className:"gl-switch",role:"group","aria-label":"Материалы объекта"},
           tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>{choose(i);expand(false);}},t[1]+" · "+t[2].length))) :
-          h("h3",null,mode==="photos"?"Фотографии объекта":isMain?"3D-виды торгового центра":"Виды по проекту"),
+          h("h3",null,mode==="photos"?id==="autoservice"?"Кадры из видео · "+slides.length:"Фотографии объекта":isMain?"3D-виды торгового центра":"Виды по проекту"),
         mode==="renders" && !isMain && h("p",{className:"gl-lead"},"Архитектурные визуализации. Вид здания после открытия может отличаться."),
         mode==="renders" && isMain && h("p",{className:"gl-lead"},"Выберите ракурс, чтобы рассмотреть его крупнее.")),
       h("div",{className:"gl-tiles","data-mode":mode,"data-count":Math.min(5,shown.length)},
@@ -421,5 +423,6 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
           h(Model,{...modelProps,expanded:true})));
   }
 
-  return {RiverPage,Gallery,Attachments,Worksheet};
+  const ProjectStory=createStories({React,asset,Gallery,Cards,Inquiry,Modal,ShareButton,icon});
+  return {RiverPage,ProjectStory,Gallery,Attachments,Worksheet};
 }

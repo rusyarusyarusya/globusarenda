@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title desc">
+  <title id="title">«Магнум 1». Расположение помещений</title>
+  <desc id="desc">Эскиз без масштаба. Слева помещение 80 м², в центре 30 м², справа Ozon 30 м². У первых двух помещений обозначены входы со стороны фасада. В задней части показан санузел.</desc>
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="28" height="28">
+      <circle cx="14" cy="14" r="1.55" fill="#E7D5C4"/>
+    </pattern>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="22" height="22">
+      <path d="M0 22L22 0" fill="none" stroke="#E9DFD4" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="960" fill="#FFF8F0"/>
+  <rect width="1440" height="960" fill="url(#dots)"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" fill="#49220E" stroke-linejoin="round">
+    <rect x="69" y="140" width="1302" height="660" fill="#ECDAC8" rx="8"/>
+    <rect x="80" y="132" width="1280" height="640" fill="#FAF5EF"/>
+    <rect x="80" y="132" width="1016" height="188" fill="url(#hatch)"/>
+    <g id="left">
+      <rect x="80" y="320" width="640" height="452" fill="#FFCCA0"/>
+      <rect x="353" y="422" width="94" height="64" rx="32" fill="#894011"/>
+      <text x="400" y="469" font-size="42" fill="#FFFFFF">01</text>
+      <text x="400" y="593" font-size="85">80 м²</text>
+    </g>
+    <g id="middle">
+      <rect x="720" y="320" width="376" height="452" fill="#FFE5C5"/>
+      <rect x="861" y="422" width="94" height="64" rx="32" fill="#894011"/>
+      <text x="908" y="469" font-size="42" fill="#FFFFFF">02</text>
+      <text x="908" y="593" font-size="85">30 м²</text>
+    </g>
+    <g id="neighbour" fill="#234661">
+      <rect x="1096" y="132" width="264" height="640" fill="#C5DCEB"/>
+      <path d="M1228 309L1270 331V379L1228 401L1186 379V331ZM1186 331L1228 354L1270 331M1228 354V401M1207 320L1249 342V361" fill="none" stroke="#234661" stroke-width="7"/>
+      <text x="1228" y="484" font-size="62">Ozon</text>
+      <text x="1228" y="561" font-size="55">30 м²</text>
+    </g>
+    <rect x="612" y="132" width="167" height="91" fill="#EEE6DB" stroke="#473126" stroke-width="10"/>
+    <path d="M696 132V74H740" stroke="#6B4533" stroke-width="5" fill="none"/>
+    <text x="760" y="88" text-anchor="start" font-size="48" fill="#6B4533">Санузел</text>
+    <g fill="none" stroke="#473126">
+      <path d="M80 320H1096M720 320V772M1096 132V772" stroke-width="14"/>
+      <path d="M485 772V680A92 92 0 0 1 577 772M911 772V680A92 92 0 0 1 1003 772" stroke-width="5"/>
+      <path d="M485 772V680M911 772V680" stroke-width="10"/>
+      <path d="M485 772H80V132H1360V772H1003M911 772H577" stroke-width="20"/>
+    </g>
+    <path d="M531 909V797M507 821L531 797L555 821M957 909V797M933 821L957 797L981 821" stroke="#904018" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <text x="475" y="883" fill="#904018" font-size="52" text-anchor="end">Вход</text>
+    <text x="1013" y="883" fill="#904018" font-size="52" text-anchor="start">Вход</text>
+  </g>
+</svg>

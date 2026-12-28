@@ -114,9 +114,12 @@ export async function renderProposal({
       label("Общий вход под красным козырьком",left,477,11);
       label("3D-визуализация",right,477,10,ink,false,"right");
     }
-    label("По пути в «Монетку»",left,550,23);
+    label("Зона 1 · По пути в «Монетку»",left,550,23);
     copy(property.vacancy.description,left,577,width,13,ink,19);
-    copy("Расскажите, что хотите открыть. Обсудим площадь, ставку, дату въезда и условия подготовки помещения.",left,627,width,12,muted,17);
+    box(left,612,width,50,cream);
+    label("Зона 2",left+13,642,13);
+    copy("Справа от «Монетки» на плане. До просмотра уточните, свободно ли помещение и где вход.",left+84,634,width-102,11.5,ink,15);
+    hit(left,612,width,50,kit.zones[1].email);
     box(left,676,width,108,ink);
     label("По вопросам аренды",left+16,703,11,gold);
     label(property.phone,left+16,735,20,white);
@@ -130,7 +133,7 @@ export async function renderProposal({
   }
 
   function floorPage() {
-    heading("Где находится витрина");
+    heading("Две зоны на плане");
     const top=167;
     doc.saveGraphicsState();
     doc.setLineCap("square");
@@ -180,20 +183,25 @@ export async function renderProposal({
     link("Адрес в 2ГИС","https://2gis.ru/search/"+encodeURIComponent(property.address),left+264,273,11,white);
     doc.addImage(kit.qr,"PNG",right-130,177,116,116,"gallery","FAST");
     hit(right-130,177,116,116,visit.gallery);
-    label("Как найти помещение",left,342,17);
-    copy(visit.arrival,left,364,width,11.5,muted,16);
-    label("Что проверить на месте",left,418,17);
+    const panel=(width-10)/2;
+    kit.zones.forEach(({title,description,action,email},index)=>{
+      const x=left+index*(panel+10);
+      box(x,318,panel,120,index?warm:cream);
+      label(title,x+12,341,13);
+      copy(description,x+12,363,panel-24,10.5,muted,13.5);
+      link(action,email,x+12,424,10.6);
+    });
+    label("Что проверить на месте",left,468,17);
     visit.checklist.forEach(([name,detail],index)=>{
-      const y=436+index*45;
+      const y=482+index*42;
       line(left,y,width);
       doc.setDrawColor(ink).setLineWidth(.9).rect(left+2,y+16,12,12);
       label(name,left+28,y+26,11);
       copy(detail,left+175,y+18,width-177,10.6,muted,14);
     });
-    line(left,616,width);
-    label("Мои заметки",left,641,11.5);
-    line(left,664,width);
-    line(left,688,width);
+    line(left,650,width);
+    label("Мои заметки",left,676,11.5);
+    line(left,698,width);
     contact(visit.booking,kit.email);
   }
 
@@ -229,7 +237,7 @@ export async function renderProposal({
       label(routes.coords,right,668,11,ink,true,"right");
       hit(right-160,634,160,40,property.mapUrl);
     }
-    copy("Обсудим ставку, сроки и расходы. Условия закрепим в договоре.",left,693,width,10.75);
+    copy("В пожеланиях укажите номер зоны. Ставку, срок и расходы согласуем в договоре.",left,693,width,10.75);
     contact(customized?"Обсудим ваши условия":"Предложите свои условия");
   }
 

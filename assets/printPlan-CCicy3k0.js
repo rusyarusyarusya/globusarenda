@@ -1,1 +1,54 @@
-import{d as e,f as t,i as n,r,u,v,x,y}from"./index-Dt-WTfA-.js";var c=`Вечера в Globus Music Hall`;async function l(e,t){let n=e.audience?.photos;return n?.length!==4||n.some(e=>!e.image)?null:Promise.all(n.map(async({image:e,caption:n})=>{let r=await t(e),u=r[0]===137?`png`:`jpg`,v=await createImageBitmap(new Blob([r.slice()])),x=v.width/v.height;return v.close(),{data:r,type:u,ratio:x,caption:n}}))}function i(e,t){let[n,r,u,v]=e.map(e=>e.ratio),x=[];if(t){let e=1/(1/r+1/v),t=(864+8*e)/(n+e+u),y=n*t+8,c=(t-8)*e;x.push([0,0,n*t,t],[y,0,c,c/r],[y+c+8,0,u*t,t],[y,c/r+8,c,c/v])}else{let e=(480-8*(1+u))/(1+u*(1/n+1/v)),t=480/r+8;x.push([0,t,e,e/n],[0,0,480,480/r],[e+8,t,480-e-8,(480-e-8)/u],[0,t+e/n+8,e,e/v])}let y=Math.max(...x.map(([e,,t])=>e+t)),c=Math.max(...x.map(([,e,,t])=>e+t)),l=Math.min(1,(t?352:617)/c);return{width:y*l,height:c*l,frames:x.map(([t,n,r,u],v)=>({...e[v],x:t*l,y:n*l,w:r*l,h:u*l}))}}var d=`#f6f5f0`,f=`#ffcd36`,p=`#ffffff`,m=`#e5e5dd`,h=`#191915`,g={width:528,height:158};function _(c,{fill:l,wall:i,dot:_,label:a},s){let b=s?308:g.height,o=e,S=(g.width-32)/(o.right-o.left),C=s?S:111/(o.annexFront-o.back),w=e=>16+(e-o.left)*S,T=e=>13+(e-o.back)*C,E=s?.destination??`free`,D=T(o.front),O=w(o.entry);l(0,0,g.width,b,d);for(let{id:e,rect:[t,n,r,u]}of x){let v=e===E?f:e===`passage`?`#fff8df`:e===`aux`||e===`boiler`?m:p;l(w(t),T(n),w(r)-w(t),T(u)-T(n),v)}for(let e of t)l(w(e.x),T(e.z),e.w*S,e.d*C,e.color);for(let{from:e,to:t,kind:n}of y){let r={outer:1.65,inner:1.25,partition:.9,glass:.9}[n];i(w(e[0]),T(e[1]),w(t[0]),T(t[1]),r,n===`glass`?`#778380`:h)}if(c.loadingNote){for(let e of n)l(w(e.x),T(e.z),e.w*S,e.d*C,e.color);a(`Погрузка`,w(r.x),T(r.z)+(s?21:15),s?11:9.5)}let k=e=>c.tenants.find(t=>t.id===e);for(let e of[`hall`,`market`]){let t=k(e);if(!t)continue;let[n,r]=e===`hall`?[-4.23,-2.29]:u[e];a(t.name,w(n),T(r)-2,s?14.5:12.5),a(t.category,w(n),T(r)+(s?16:13),s?11:9.5,!0)}let A=D+(s?51:26),j=s&&v(s.destination),M=s?92:79,N=s?27:20;for(let e of[`shop`,`free`]){let t=s?.destination===e,[n,r]=j&&t?j[j.length-1]:u[e],v=k(e)?.name??`Свободно`,x=O+(e===`shop`?1:2)*(M+8),y=A-N/2;i(w(n),T(r),x,y,.85,`#52524c`),t||_(w(n),T(r),s?2.3:1.7),l(x-M/2,y,M,N,E===e?f:p),a(v,x,A+(s?4.3:3.5),s?12:10.5)}a(`Общий вход`,O,A+4,s?12:10),s&&j?s.draw(j.map(([e,t])=>[w(e),T(t)])):(i(O,D+14,O,D-6,1.4,h),i(O-4,D-2,O,D-6,1.4,h),i(O+4,D-2,O,D-6,1.4,h),a(`Прямо — вход в кафе, направо — к свободному помещению · Схема без масштаба`,g.width/2,150,9,!0))}export{c as a,l as i,g as n,i as r,_ as t};
+import{d as e,f as t,i as n,r,u,v,x,y}from"./index-Dt-WTfA-.js";var c=`Вечера в Globus Music Hall`;async function l(e,t){let n=e.audience?.photos;return n?.length!==4||n.some(e=>!e.image)?null:Promise.all(n.map(async({image:e,caption:n})=>{let r=await t(e),u=r[0]===137?`png`:`jpg`,v=await createImageBitmap(new Blob([r.slice()])),x=v.width/v.height;return v.close(),{data:r,type:u,ratio:x,caption:n}}))}function i(e,t){let[n,r,u,v]=e.map(e=>e.ratio),x=[];if(t){let e=1/(1/r+1/v),t=(864+8*e)/(n+e+u),y=n*t+8,c=(t-8)*e;x.push([0,0,n*t,t],[y,0,c,c/r],[y+c+8,0,u*t,t],[y,c/r+8,c,c/v])}else{let e=(480-8*(1+u))/(1+u*(1/n+1/v)),t=480/r+8;x.push([0,t,e,e/n],[0,0,480,480/r],[e+8,t,480-e-8,(480-e-8)/u],[0,t+e/n+8,e,e/v])}let y=Math.max(...x.map(([e,,t])=>e+t)),c=Math.max(...x.map(([,e,,t])=>e+t)),l=Math.min(1,(t?352:617)/c);return{width:y*l,height:c*l,frames:x.map(([t,n,r,u],v)=>({...e[v],x:t*l,y:n*l,w:r*l,h:u*l}))}}var d=`#f6f5f0`,f=`#ffcd36`,p=`#ffffff`,m=`#e5e5dd`,h=`#191915`,g={width:528,height:158};
+// Identical floor geometry for the printed map, slides and directions.
+// The east unit uses its own approach from the facade, not the grocery aisle.
+function _(property,{fill,wall,dot,label},route){
+  const xscale=(g.width-32)/(e.right-e.left);
+  const yscale=route?xscale:111/(e.annexFront-e.back);
+  const X=value=>16+(value-e.left)*xscale;
+  const Y=value=>13+(value-e.back)*yscale;
+  const target=route?.destination??"free", right=target==="east";
+  const entry=X(right?e.eastEntry:e.entry);
+  const front=Y(e.front);
+  const crown=front+(route?51:26);
+  fill(0,0,g.width,route?308:g.height,d);
+  for(const {id,rect:[a,b,c,k]} of x){
+    const color=id===target?f:id==="passage"?"#fff8df":id==="east"||id==="free"?"#ffedb5":id==="aux"||id==="boiler"?m:p;
+    fill(X(a),Y(b),X(c)-X(a),Y(k)-Y(b),color);
+  }
+  for(const detail of [...t,...(property.loadingNote?n:[])])
+    fill(X(detail.x),Y(detail.z),detail.w*xscale,detail.d*yscale,detail.color);
+  for(const {from,to,kind} of y){
+    wall(X(from[0]),Y(from[1]),X(to[0]),Y(to[1]),({outer:1.65,inner:1.25,partition:.9,glass:.9})[kind],kind==="glass"?"#778380":h);
+  }
+  if(property.loadingNote)label("Погрузка",X(r.x),Y(r.z)+(route?21:15),route?10.5:9);
+  label("Санузлы",X(5.8),Y(-2.85)+3,route?10:8.5,true);
+  for(const id of ["hall","market"]){
+    const shop=property.tenants.find(item=>item.id===id);
+    if(!shop)continue;
+    const [x1,y1]=id==="hall"?[-4.25,-2.17]:u[id];
+    label(shop.name,X(x1),Y(y1)-2,route?13:12);
+    label(shop.category,X(x1),Y(y1)+(route?15:12),route?11:9.5,true);
+  }
+  const stroke=(points,color)=>{
+    for(let i=1;i<points.length;i++){
+      const [x1,y1]=points[i-1],[x2,y2]=points[i],n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/6));
+      const at=j=>[x1+(x2-x1)*j/n,y1+(y2-y1)*j/n];
+      for(let j=0;j<n;j++) wall(...at(j),...at(j+.57),1.9,color);
+    }
+  };
+  const path=v(target).map(([x,y])=>[X(x),Y(y)]);
+  if(route)route.draw(path);
+  else {stroke(path,"#006449");dot(...path.at(-1),2.1);}
+  const step=route?92:79,size=route?27:20;
+  for(const [i,id] of ["shop","free"].entries()){
+    const [x1,y1]=u[id],spot=X(e.entry)+(i+1)*(step+8);
+    wall(X(x1),Y(y1),spot,crown-size/2,.79,"#52524c");
+    if(id!==target)dot(X(x1),Y(y1),route?2.2:1.6);
+    fill(spot-step/2,crown-size/2,step,size,id===target?f:p);
+    label(id==="shop"?"Тундра":"Зона 1",spot,crown+(route?4.3:3.5),route?12:10.5);
+  }
+  label("Зона 2",X(u.east[0]),Y(.55),route?12:10.5);
+  label(right?"Вход 2":"Общий вход",entry,crown+4,route?11:10);
+  if(!route)label("Пунктиром показан путь к зоне 1. Схема без масштаба.",g.width/2,150,9,true);
+}
+export{c as a,l as i,g as n,i as r,_ as t};

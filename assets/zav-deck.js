@@ -40,7 +40,15 @@ function plan(slide,property) {
   },{
     destination:"free",
     draw(points){
-      points.slice(1).forEach(([u,v],i)=>slide.line(x(points[i][0]),y(points[i][1]),x(u),y(v),3.6,green));
+      // Editable green dashes follow the same waypoints as the printed plan.
+      points.slice(1).forEach(([u,v],i)=>{
+        const [a,b]=points[i], dx=u-a, dy=v-b, distance=Math.hypot(dx,dy);
+        if(!distance) return;
+        for(let d=0; d<distance; d+=10){
+          const t=d/distance, end=Math.min(d+6,distance)/distance;
+          slide.line(x(a+dx*t),y(b+dy*t),x(a+dx*end),y(b+dy*end),3,green);
+        }
+      });
       const [u,v]=points.at(-1);
       dot(u,v,5.4,green);
       dot(u,v,2,white);
@@ -114,10 +122,10 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
   cover.text("ТЦ «Глобус»",36,108,390,59,50,bold);
   cover.text("на Заводской",36,161,390,59,50,bold);
   cover.line(39,247,97,247,4,ink);
-  cover.text("Торговое помещение",38,269,377,42,25,bold);
-  cover.text("Витрина в общем коридоре\nпо пути в «Монетку»",39,318,336,62,20,{color:ink});
+  cover.text("Зона 1 · Витрина",38,269,377,42,25,bold);
+  cover.text("В общем коридоре\nпо пути в «Монетку»",39,318,336,62,20,{color:ink});
   cover.box(38,391,266,45,ink);
-  cover.text("Обсудить просмотр",38,391,266,45,16,{...center,color:white,url:kit.email});
+  cover.text("Обсудить просмотр",38,391,266,45,16,{...center,color:white,url:kit.zones[0].email});
   cover.text("Фото на Яндекс Картах",39,446,260,26,15,{...bold,url:visit.gallery});
   if(first) {
     showPhoto(cover,media,first,437,68,485,325);
@@ -130,11 +138,11 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
   }
   gallery(create,media,others);
 
-  const route=create("Как найти помещение","Первый этаж");
+  const route=create("Как найти витрину в зоне 1","Первый этаж");
   plan(route,property);
   [["Общий вход","Войдите под красным козырьком. Напротив будет кафе."],
    ["Поворот направо","Пройдите вдоль коридора. Слева увидите «Тундру»."],
-   ["Свободная витрина","Сразу за «Тундрой», перед входом в «Монетку»."]].forEach(([title,text],i)=>{
+   ["Зона 1 · Витрина","Сразу за «Тундрой», перед входом в «Монетку»."]].forEach(([title,text],i)=>{
     const y=150+109*i;
     route.box(633,y,32,28,gold);
     route.text(number(i+1),633,y,32,28,13,center);
@@ -142,7 +150,19 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
     route.text(text,677,y+28,247,63,15,muted);
   });
   route.text("Открыть план на сайте",633,456,290,28,14,{bold:true,color:green,url:web+"#spaces"});
+  route.text("Схема без масштаба",38,471,285,18,11,muted);
 
+  const optionsPage=create("Какую зону посмотреть?","Два варианта размещения");
+  kit.zones.forEach(({title,description,action,email},index)=>{
+    const x=38+451*index;
+    optionsPage.box(x,140,433,296,index?ivory:gold);
+    optionsPage.text(title,x+19,155,396,44,23,bold);
+    optionsPage.line(x+20,211,x+411,211,1,index?"C5C5BC":"C59E20");
+    optionsPage.text(description,x+20,217,386,132,18,{color:ink});
+    optionsPage.box(x+20,361,339,50,ink);
+    optionsPage.text(action,x+20,361,339,50,16,{...center,color:white,url:email});
+  });
+  optionsPage.text("Укажите номер зоны в пожеланиях. Площадь, дату передачи и ставку согласуем отдельно.",39,445,882,35,15,muted);
   const traffic=create("Кто приходит в торговый центр","Соседи по центру",ink);
   traffic.box(38,141,420,270,gold);
   traffic.text("«Монетка»",60,161,376,36,25,bold);
@@ -236,7 +256,7 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
     slide.line(38,494,922,494,.75,slide.bg===ink?"656761":slide.bg===gold?"BA9211":"CBCBC3");
     slide.text(property.address,38,499,330,33,12,{bold:true,color:fg,url:property.mapUrl});
     if(i===0)slide.text(date,375,499,185,33,12,{color:fg});
-    if(slide===route)slide.text("Схема без масштаба",375,499,185,33,12,muted);
+    if(slide===route)slide.text("Пунктир — путь к зоне 1",375,499,211,33,12,muted);
     slide.text(property.phone,587,499,216,33,12,{bold:true,align:"r",color:fg,url:telephone});
     slide.text(number(i+1)+"  /  "+number(deck.length),826,499,96,33,12,{bold:true,align:"r",color:fg});
   });

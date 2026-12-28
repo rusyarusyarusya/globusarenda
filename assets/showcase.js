@@ -1,0 +1,344 @@
+import { createAttachments } from "./proposal-photos.js";
+import { photos, published, illustrations, yandexPhotos, yandexWidget } from "./media.js";
+
+const zones = [
+  ["shop32", "Торговый зал", "32,47", "В центре торговой линии, между двумя другими залами.", "M687 326H819V452H687Z"],
+  ["shop35", "Торговый зал", "35,10", "В глубине холла, в конце торговой линии.", "M687 194H819V326H687Z"],
+  ["shop71", "Торговый зал", "71,10", "Первый зал слева от входа в холл. На плане здесь предусмотрена аптека.", "M555 452H819V590H555Z"],
+  ["islands", "Островная торговля", "44,38", "Общая площадь зоны вдоль холла. Размер отдельного острова обсуждается.", "M875 280H951V590H875Z"],
+  ["market", "Сетевой магазин", "429,30", "Большой зал справа от главного входа. Площадь указана без подсобных помещений.", "M951 326H1347V854H951Z"],
+  ["cafe", "Кафе", "527,62", "Зал с витринами вдоль Набережной. Площадь указана без подсобных помещений.", "M93 854L390 260H555V590H819V854Z"],
+].map(([id, name, area, description, path]) => ({id, name, area, description, path}));
+
+const cameras = [["front", "Фасад"], ["side", "Сбоку"], ["rear", "Разгрузка"], ["night", "Вечер"]];
+const symbols = {
+  expand: "M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5",
+  download: "M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
+  pin: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+  close: "m6 6 12 12M6 18 18 6",
+  plus: "M5 12h14M12 5v14", minus: "M5 12h14",
+  reset: "M3 4v6h6m-6 0a9 9 0 1 1 2 8",
+  left: "m15 5-7 7 7 7",right: "m9 5 7 7-7 7",
+  send: "M5 19 19 5M6 5h13v13",
+  camera: "M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z",
+  grid:"M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z",
+  rotate:"M5 17c-2-1-3-2.6-3-4.5C2 9.5 6 7 12 7s10 2.5 10 5.5S18 18 12 18h-2m3-3-3 3 3 3",
+};
+const base = "#project-naberezhnaya";
+const zoneTitle = zone => zone.name + " · " + zone.area + " м²";
+
+export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
+  const {Attachments,Worksheet}=createAttachments({React,asset});
+  const {createElement: h, useState, useRef, useEffect, Fragment} = React;
+  const icon = name => h("svg", {width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true}, h("path",{d:symbols[name]}));
+  const button = (glyph, label, onClick, extra = {}) => h("button", {type:"button", title:label, "aria-label":label, onClick,...extra},icon(glyph));
+  const external = (href, text, className) => h("a", {href, className, target:"_blank", rel:"noreferrer"},text,icon("send"));
+
+  function Modal({children, dismiss, title, keys}) {
+    const ref = useRef(null);
+    useEffect(() => {
+      const dialog = ref.current;
+      const oldOverflow = document.documentElement.style.overflow;
+      dialog.showModal();
+      document.documentElement.style.overflow = "hidden";
+      return () => { dialog.close(); document.documentElement.style.overflow = oldOverflow; };
+    }, []);
+    return h("dialog",{className:"gl-modal",ref,"aria-label":title,onCancel:dismiss,onKeyDown:keys,
+      onClick:e=>{ if(e.target===e.currentTarget) dismiss(); }},
+      h("div",{className:"gl-modal-inner"},
+        h("div",{className:"gl-modal-title"}, h("strong",null,title),button("close","Закрыть",dismiss)),
+        children));
+  }
+
+  function Gallery({id, property}) {
+    const isMain = id === "globus";
+    const real = published[id] ?? [];
+    const renders = illustrations[id] ?? [];
+    const tabs = [
+      ...(real.length ? [["photos","Фотографии",real]] : []),
+      ...(renders.length ? [["renders",isMain?"3D-виды":"Визуализации",renders]] : []),
+    ];
+    const [tab, choose] = useState(0);
+    const [current, set] = useState(null);
+    const [showMap, toggle] = useState(false);
+    const start = useRef(null);
+    if (!tabs.length) return null;
+    const [mode, name, slides] = tabs[tab];
+    const move = step => set(index => (index + slides.length + step) % slides.length);
+    const img = (slide, large=false) => h("img",{src:asset(slide[0]),loading:large?"eager":"lazy",alt:large?slide[1]:"",decoding:"async", draggable:false});
+    const label = mode==="photos" ? "Фотография" : "Визуализация";
+    const active = slides[current];
+    return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
+      h("div",{className:"gl-heading"},
+        h("h2",null, isMain?"Глобус на Заводской": mode==="photos"?"Фотографии объекта":"Фасады по проекту"),
+        tabs.length>1 && h("div",{className:"gl-switch"},tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>choose(i)},t[1])))),
+      h("p",{className:"gl-lead"},mode==="photos" ? "Фотографии торгового центра" : isMain ?
+        "Виды в 3D. Выберите ракурс, чтобы рассмотреть его крупнее." : "Архитектурные визуализации. Вид здания после открытия может отличаться."),
+      h("div",{className:"gl-tiles","data-mode":mode,"data-count":Math.min(5,slides.length)},
+        slides.map((slide,i)=>h("button",{"data-image":slide[0],key:slide[0],onClick:()=>set(i),"aria-label":"Увеличить · "+slide[1]},
+          img(slide),h("span",null,slide[1],icon("expand"))))),
+      isMain && h("div",{className:"gl-live"},
+        h("div",null,icon("camera"),h("div",null,h("h3",null,"Фотографии посетителей"),h("p",null,"Снимки фасада и зала кафе в карточке «Глобуса» на Яндекс Картах."))),
+        h("div",null,
+          external(yandexPhotos,"Смотреть фото","btn primary"),
+          h("button",{className:"btn secondary","aria-expanded":showMap,onClick:()=>toggle(!showMap)},showMap?"Закрыть карту":"Открыть карту здесь"))),
+      showMap && h("div",{className:"gl-map"},
+        h("iframe",{title:"Глобус на Заводской · Яндекс Карты",src:yandexWidget,referrerPolicy:"no-referrer",allowFullScreen:true}),
+        external(property.mapUrl,"Открыть карточку в Яндекс Картах")),
+      active && h(Modal,{title:label+" "+(current+1)+" из "+slides.length,dismiss:()=>set(null),
+        keys:e=>{if (e.key==="ArrowLeft") move(-1);if (e.key==="ArrowRight") move(1);}},
+        h("figure",{className:"gl-large","data-image":active[0],onTouchStart:e=>start.current=e.touches[0],
+          onTouchEnd:e=>{
+            if (!start.current) return;
+            const dx=e.changedTouches[0].clientX-start.current.clientX;
+            const dy=e.changedTouches[0].clientY-start.current.clientY;
+            if(Math.abs(dx)>52 && Math.abs(dx)>Math.abs(dy)) move(dx<0?1:-1);
+            start.current=null;
+          }},
+          img(active,true),
+          h("figcaption",null,
+            slides.length>1 && button("left","Предыдущий кадр",()=>move(-1)),
+            h("div",{"aria-live":"polite"},h("strong",null,active[1]),h("span",null,active[2])),
+            slides.length>1 && button("right","Следующий кадр",()=>move(1))))));
+  }
+
+  function Model({expanded, enlarge, view, setView}) {
+    const canvas = useRef(null), controller=useRef(null);
+    const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
+    useEffect(()=>{
+      let disposed=false;
+      import("./river-model.js").then(({mountRiver})=>{
+        if(disposed) return;
+        controller.current=mountRiver(canvas.current);
+        controller.current.setView(view);
+        setLoading(false);
+      }).catch(()=>{if(!disposed) setFailed(true);});
+      return ()=>{disposed=true;controller.current?.dispose();};
+    },[]);
+    useEffect(()=>controller.current?.setView(view),[view]);
+    const switchView = id => {
+      if(view===id) controller.current?.setView(id);
+      else setView(id);
+    };
+    const zoom = n=>controller.current?.zoom(n);
+    const reset = ()=>{controller.current?.reset(); setView("front");};
+    const onKeys = e=>{
+      const jump = step=>switchView(cameras[(cameras.findIndex(([k])=>k===view)+step+cameras.length)%cameras.length][0]);
+      if(e.key==="ArrowLeft") jump(-1);
+      else if(e.key==="ArrowRight") jump(1);
+      else if(e.key==="+"||e.key==="=") zoom(1.18);
+      else if(e.key==="-") zoom(1/1.18);
+      else if(e.key==="Home") reset();
+      else return;
+      e.preventDefault();
+    };
+    if(failed) return h("a",{className:"gl-static",href:base+"/plan"},h("img",{src:asset("assets/river-plan.svg"),alt:"Открыть схему первого этажа"}));
+    return h("div",{className:"gl-model","data-view":view},
+      h("div",{className:"gl-switch",role:"group","aria-label":"Ракурс модели"},
+        cameras.map(([id,title])=>h("button",{key:id,onClick:()=>switchView(id),"aria-pressed":id===view},title))),
+      h("canvas",{ref:canvas,tabIndex:0,role:"img",onKeyDown:onKeys,
+        "aria-label":"3D-модель по проекту. Для смены ракурса используйте стрелки влево и вправо, для масштаба плюс и минус. Home возвращает фасад."}),
+      loading && h("span",{className:"gl-wait",role:"status"},"Загружаем модель…"),
+      h("div",{className:"gl-tools"},
+        h("span",null,icon("rotate"),"3D по проекту"),
+        h("div",null,
+          button("minus","Отдалить модель",()=>zoom(1/1.18)),
+          button("plus","Приблизить модель",()=>zoom(1.18)),
+          button("reset","Вернуть исходный вид",reset),
+          !expanded && button("expand","Развернуть модель",enlarge))));
+  }
+
+  function Plan({expanded, enlarge, selected, select}) {
+    const [zoom, scale] = useState(1);
+    const frame = useRef(null);
+    const drag = useRef(null);
+    const resize = by => {
+      const el=frame.current;
+      const target=Math.min(4,Math.max(1,by?zoom*by:1));
+      const ratio=target/zoom;
+      const x=(el.scrollLeft+el.clientWidth/2)*ratio-el.clientWidth/2;
+      const y=(el.scrollTop+el.clientHeight/2)*ratio-el.clientHeight/2;
+      scale(target);
+      requestAnimationFrame(()=>el.scrollTo(x,y));
+    };
+    return h("div",{className:"gl-blueprint"},
+      h("div",{ref:frame,className:"gl-scroll",tabIndex:0,role:"group","aria-label":"Схема первого этажа. Плюс и минус меняют масштаб. Залы можно выбрать в списке рядом.",
+        onKeyDown:e=>{
+          if (e.key==="+"||e.key==="=") resize(1.4);
+          else if(e.key==="-") resize(1/1.4);
+          else if(e.key==="Home") resize(0);
+          else return;
+          e.preventDefault();
+        },
+        onPointerDown:e=>{ if(e.pointerType==="mouse" && !e.button && zoom>1) drag.current=[e.clientX,e.clientY]; },
+        onPointerMove:e=>{
+          const d=drag.current;
+          if(!d || !e.buttons || e.pointerType!=="mouse") return;
+          if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>4){
+            e.currentTarget.setPointerCapture(e.pointerId);
+            e.currentTarget.scrollBy(-e.movementX,-e.movementY);
+          }
+        },
+        onPointerUp:()=>drag.current=null,onPointerCancel:()=>drag.current=null},
+        h("div",{className:"gl-sheet",style:{width:zoom*100+"%"}},
+          h("img",{src:asset("assets/river-plan.svg"),alt:"Слева от входа запланированы кафе и три торговых зала, справа зал магазина. Между ними холл с зоной для островов.",draggable:false}),
+          h("svg",{viewBox:"0 0 1440 1000","aria-hidden":true},
+            zones.map(item=>h("path",{key:item.id,d:item.path,"data-selected":item===selected,onClick:()=>select(item)},
+              h("title",null,zoneTitle(item))))))),
+      h("div",{className:"gl-tools"},
+        h("span",null,Math.round(zoom*100)+" %"),
+        h("div",null,
+          button("minus","Уменьшить план",()=>resize(1/1.4),{disabled:zoom<=1}),
+          button("plus","Увеличить план",()=>resize(1.4),{disabled:zoom>=4}),
+          button("reset","Вернуть исходный масштаб",()=>resize(0)),
+          !expanded && button("expand","Развернуть план",enlarge))));
+  }
+
+  function ProposalFiles({zone,project,property}) {
+    const [state,set]=useState("");
+    const disabled=state==="word"||state==="pdf"||state==="zip";
+    async function download(kind) {
+      set(kind);
+      try {
+        const params={zone,project,property,asset,photos:photos[project.id].slice()};
+        const basename="Глобус-26А-КП"+(zone?"-"+zone.area+"-м²":"-бланк");
+        const word=()=>import("./river-word.js").then(m=>m.buildProposal(params));
+        const pdf=()=>import("./river-pdf.js").then(m=>m.buildPdf(params));
+        if(kind==="zip") {
+          const {r:zip}=await import("./browser-Df4Ca0Bo.js");
+          const bytes=async file=>{
+            const data=await file;
+            if(!data || data.ok===false) throw new Error("Файл недоступен");
+            return new Uint8Array(await data.arrayBuffer());
+          };
+          const files={
+            [basename+".docx"]:await bytes(word()),
+            [basename+".pdf"]:await bytes(pdf()),
+            "План первого этажа.pdf":await bytes(fetch(asset("Globus-26A.pdf"))),
+            "Рабочий лист переговоров.docx":await bytes(fetch(asset("Globus-negotiation.docx"))),
+          };
+          saveFile(new Blob([zip(files,{level:1})],{type:"application/zip"}),basename+".zip");
+        } else if(kind==="word") saveFile(await word(),basename+".docx");
+        else saveFile(await pdf(),basename+".pdf");
+        set("ready");
+      } catch {
+        set("error");
+      }
+    }
+    const fileButton=(kind,label)=>h("button",{disabled,onClick:()=>download(kind)},
+      state===kind ? "Готовим…" : label, icon("download"));
+    return h("div",{className:"gl-formats",id:"project-naberezhnaya/proposal"},
+      h("strong",null,zone ? "КП по выбранной зоне" : "Бланк коммерческого предложения"),
+      h("div",null,fileButton("pdf","PDF"),fileButton("word","Word"),fileButton("zip","Комплект ZIP")),
+      h("small",null,"В ZIP входят оба формата КП, план и рабочий лист переговоров."),
+      state==="error"&&h("span",{role:"alert"},"Не удалось собрать документы. Повторите попытку или напишите нам."),
+      state==="ready"&&h("span",{role:"status"},"Файл подготовлен для скачивания."));
+  }
+
+  function RiverPage({project, property}) {
+    const [view, setView] = useState("front");
+    const [modal, show] = useState(null);
+    const linkedZone=()=>zones.find(item=>location.hash===base+"/plan/"+item.id);
+    const [zone, setZone] = useState(()=>linkedZone() || null);
+    const [linkMessage, setLinkMessage]=useState("");
+    const select = item => {
+      setZone(item);
+      setLinkMessage("");
+      if (linkedZone()) history.replaceState(history.state, "", base+"/plan"+(item?"/"+item.id:""));
+    };
+    useEffect(()=>{
+      const follow=()=>{
+        const item=linkedZone();
+        if(item) {
+          setZone(item);
+          setLinkMessage("");
+          document.getElementById("project-naberezhnaya/plan")?.scrollIntoView({behavior:"instant"});
+        }
+      };
+      window.addEventListener("hashchange",follow);
+      return ()=>window.removeEventListener("hashchange",follow);
+    },[]);
+    const shareZone=async()=>{
+      const url="https://rusyarusyarusya.github.io/globusarenda/"+base+"/plan/"+zone.id;
+      try {
+        await navigator.clipboard.writeText(url);
+        setLinkMessage("Ссылка скопирована");
+        setTimeout(()=>setLinkMessage(""),2500);
+      } catch { window.prompt("Ссылка на выбранную площадь",url); }
+    };
+    const [copied, setCopied] = useState(false);
+    const navigation=base+"/contacts";
+    const contact = () => {
+      const details=document.querySelector(".upcoming-page .idea-form");
+      if(details) details.open=true;
+    };
+    const modelProps={view,setView,enlarge:()=>show("model")};
+    const planProps={selected:zone,select,enlarge:()=>show("plan")};
+    const openMap = "https://yandex.ru/maps/?rtext=~"+encodeURIComponent(project.address)+"&rtt=";
+    const planFile = h("a",{href:asset("Globus-26A.pdf"),download:"Глобус-26А-План.pdf",className:"gl-inline"},"Скачать план · PDF",icon("download"));
+    const hasGallery = published[project.id]?.length || illustrations[project.id]?.length;
+    const draft = zone ? {...project,subject: project.subject+" («"+zone.name+"», "+zone.area+" м² по проекту)",question:"Доступна ли эта площадь и какие условия можно обсудить?"}:project;
+    return h("main",{className:"upcoming-page gl-river","data-kind":"river"},
+      h("section",{className:"gl-hero","data-night":view==="night",id:"project-overview"},
+        h("div",{className:"wrap"},
+          h("div",{className:"gl-intro"},
+            h("span",{className:"gl-badge"},h("i",null),"Скоро открытие"),
+            h("h1",null,project.name),
+            h("a",{href:base+"/about",className:"gl-location"},icon("pin"),"Надым, ул. Набережная им. Оруджева, 26А"),
+            h("p",null,project.intro),
+            h("div",{className:"gl-actions"},
+              h("a",{href:base+"/plan",className:"btn primary"},"Выбрать площадь",icon("grid")),
+              h("a",{href:navigation,className:"btn secondary"},"Связаться",icon("send"))),
+            h("div",{className:"gl-docs"},
+              h("a",{href:base+"/proposal",className:"gl-inline"},"Скачать КП",icon("download")),
+              planFile,hasGallery&&h("a",{href:base+"/gallery",className:"gl-inline"},"Галерея",icon("camera")))),
+          h(Model,modelProps))),
+      h("section",{className:"wrap gl-plan",id:"project-naberezhnaya/plan"},
+        h("div",{className:"gl-heading"},h("h2",null,"План помещений"),planFile),
+        h("p",{className:"gl-lead"},"Выберите зону на схеме или в списке. Площади указаны по проекту. Доступность и условия аренды уточним при обращении."),
+        h("div",{className:"gl-plan-content"},
+          h(Plan,planProps),
+          h("div",{className:"gl-options"},
+            h("div",{role:"group","aria-label":"Площади по проекту",className:"gl-zone-list"},
+              zones.map(item=>h("button",{key:item.id,"aria-pressed":item===zone,onClick:()=>select(item===zone?null:item)},
+                h("span",null,h("i",{"data-zone":item.id}),item.name),
+                h("strong",null,item.area," м²")))),
+            h("div",{className:"gl-selected", "aria-live":"polite"},
+              h("h3",null,zone ? zoneTitle(zone) : "Какая площадь вам нужна?"),
+              h("p",null,zone ? zone.description : "Соберите предложение по выбранной зоне или опишите свой формат.")),
+            h("div",{className:"gl-actions"},
+              h("a",{className:"btn primary",href:navigation,onClick:contact},zone?"Обсудить аренду":"Предложить формат",icon("send")),
+              zone && h("button",{className:"gl-clear",onClick:()=>select(null)},"Снять выбор")),
+            zone && h("button",{className:"gl-inline gl-share",onClick:shareZone,"aria-live":"polite"},linkMessage||"Скопировать ссылку на зону",icon("send")),
+            h(ProposalFiles,{zone,property,project,key:zone?.id || "blank"}))),
+        h(Attachments,{id:project.id}),h(Worksheet)),
+      h(Gallery,{id:project.id,property:project}),
+      h("section",{className:"wrap gl-about project-about",id:"project-naberezhnaya/about",tabIndex:-1,"aria-labelledby":"about-title"},
+        h("div",{className:"about-heading"},
+          h("span",null,"О проекте"),
+          h("h2",{id:"about-title"},project.name),
+          h("p",null,project.address),
+          h("div",{className:"gl-links"},
+            external(project.mapUrl,"Яндекс Карты"),
+            external("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(project.address),"Google Карты")),
+          h("button",{className:"gl-inline",onClick:async()=>{
+            try {await navigator.clipboard.writeText(project.address);setCopied(true);setTimeout(()=>setCopied(false),2200);}
+            catch {window.prompt("Скопировать адрес",project.address);}
+          }},copied?"Адрес скопирован":"Скопировать адрес")),
+        h("div",{className:"gl-address-facts"},
+          h("div",null,h("h3",null,"Вход с Набережной"),h("p",null,"По проекту главный вход ведёт в общий холл. Слева расположено кафе, справа — зал магазина. Для разгрузки предусмотрен навес с тыльной стороны.")),
+          h("div",null,h("h3",null,"Две парковки на 27 мест"),h("p",null,"На плане участка предусмотрены парковки на 20 и 7 машин. Со стороны Набережной отмечена остановка общественного транспорта.")),
+          h("div",{className:"gl-links"},external(openMap+"auto","На машине"),external(openMap+"pd","Пешком"))),
+        h("a",{href:navigation,className:"btn primary"},"Связаться",icon("send"))),
+      h(Inquiry,{project:draft,property,zone,clearZone:()=>select(null)}),
+      h(Cards,{project}),
+      modal && h(Modal,{title:modal==="plan"?"План первого этажа":"Globus на Набережной · 3D",dismiss:()=>show(null)},
+        modal==="plan" ?
+          h(Fragment,null,h(Plan,{...planProps,expanded:true}),
+            h("button",{className:"gl-done",onClick:()=>show(null)},zone?"К условиям · "+zoneTitle(zone):"Вернуться к списку")) :
+          h(Model,{...modelProps,expanded:true})));
+  }
+
+  return {RiverPage,Gallery,Attachments,Worksheet};
+}

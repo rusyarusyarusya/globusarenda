@@ -5,6 +5,7 @@ export function createChooser({React,asset,saveFile}){
  const {createElement:h,useRef,useEffect,useState}=React;
  const mark=(symbol="sliders")=>h("svg",{width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},h("path",{d:{
    sliders:"M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+   link:"M10 13a5 5 0 0 0 7.55.55l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.55-.55l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
    next:"M5 12h14m-6-6 6 6-6 6",close:"m6 6 12 12M6 18 18 6",check:"m4 12 5 5 11-11",plus:"M5 12h14M12 5v14",download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"
  }[symbol]}));
  function Brief({id}){
@@ -15,15 +16,37 @@ export function createChooser({React,asset,saveFile}){
   const [open,toggle]=useState(false),[picked,pick]=useState([]),[mode,compare]=useState(false);
   const [kind,filter]=useState("Все"),[size,scale]=useState("all"),[state,set]=useState("");
   const ref=useRef(null),list=useRef(null);
+  const [share,showShare]=useState("");
+  const link=publicLink("globus")+"#choose"+(mode&&picked.length?"/"+picked.map(r=>r.key).join(","):"");
+  useEffect(()=>showShare(""),[link,open]);
+  useEffect(()=>{
+   const read=()=>{
+     const parts=location.hash.match(/^#choose(?:\/([a-z0-9,-]{1,80}))?$/);
+     if(!parts){toggle(false);return}
+     const keys=[...new Set((parts[1]||"").split(","))];
+     const matches=keys.map(key=>spaces.find(r=>r.key===key)).filter(Boolean).slice(0,3);
+     if(matches.length)pick(matches);
+     set("");filter("Все");scale("all");compare(!!matches.length);toggle(true);
+   };
+   read();
+   window.addEventListener("hashchange",read);
+   return ()=>window.removeEventListener("hashchange",read);
+  },[]);
+  const dismiss=()=>{
+    toggle(false);
+    if(/^#choose(?:\/|$)/.test(location.hash))history.replaceState(history.state,"",location.href.split("#")[0]);
+  };
+  const copy=async()=>{
+   try{await navigator.clipboard.writeText(link);showShare("copied")}
+   catch{showShare("manual")}
+  };
   useEffect(()=>{
    if(!open)return;
    const last=document.documentElement.style.overflow;
    const dialog=ref.current;
    dialog.showModal();
    document.documentElement.style.overflow="hidden";
-   const close=()=>toggle(false);
-   window.addEventListener("hashchange",close);
-   return ()=>{dialog.close();document.documentElement.style.overflow=last;window.removeEventListener("hashchange",close)};
+   return ()=>{dialog.close();document.documentElement.style.overflow=last};
   },[open]);
   useEffect(()=>{if(list.current)list.current.scrollTop=0},[mode,size,kind]);
   const toggleRoom=room=>{
@@ -68,11 +91,13 @@ export function createChooser({React,asset,saveFile}){
   };
   return h(React.Fragment,null,
    h("button",{type:"button",className:"pick-launch","aria-haspopup":"dialog",onClick:()=>{set("");compare(false);toggle(true)}},mark(),count?"Подборка · "+count:"Подобрать"),
-   open&&h("dialog",{ref,className:"pick-modal","aria-labelledby":"pick-title",onCancel:()=>toggle(false),
-    onClick:e=>{if(e.target===e.currentTarget)toggle(false)}},
+   open&&h("dialog",{ref,className:"pick-modal","aria-labelledby":"pick-title",onCancel:dismiss,
+    onClick:e=>{if(e.target===e.currentTarget)dismiss()}},
     h("div",{className:"pick-in"},
      h("div",{className:"pick-caption"},h("h2",{id:"pick-title"},mode?"Моя подборка":"Подбор помещений"),
-       h("button",{"aria-label":"Закрыть",onClick:()=>toggle(false)},mark("close"))),
+       mode&&h("button",{className:"pick-copy",type:"button","aria-label":"Скопировать ссылку на подборку",title:"Скопировать ссылку на подборку",onClick:copy},mark(share==="copied"?"check":"link"),h("span",null,share==="copied"?"Скопировано":"Ссылка")),
+       h("button",{"aria-label":"Закрыть",onClick:dismiss},mark("close"))),
+     mode&&share==="manual"&&h("div",{className:"pick-manual"},h("label",null,"Скопируйте ссылку на подборку",h("input",{readOnly:true,value:link,autoFocus:true,onFocus:e=>e.target.select(),onClick:e=>e.target.select()}))),
      !mode&&h("div",{className:"pick-filter"},
        h("div",{role:"group","aria-label":"Назначение"},["Все","Торговля","Кафе","Авто","АБК"].map(t=>h("button",{key:t,"aria-pressed":kind===t,onClick:()=>filter(t)},t))),
        h("select",{"aria-label":"Площадь помещения",value:size,onChange:e=>scale(e.target.value)},
@@ -87,7 +112,7 @@ export function createChooser({React,asset,saveFile}){
       mode?h("div",{className:"pick-links"},h("a",{href:"mailto:"+contacts.email+"?subject="+encodeURIComponent("Аренда в Надыме · Подборка")+"&body="+encodeURIComponent(request)},"Обсудить"),
        h("button",{className:"pick-go",disabled:state==="busy",onClick:make},state==="busy"?"Готовим…":"Скачать PDF",mark("download"))):
        h("button",{className:"pick-go",disabled:!count,onClick:()=>{compare(true);set("")}},count<=1?"Подборка":"Сравнить",mark("next")),
-      mode&&h("small",{role:"status"},state==="fail"?"Не удалось создать PDF. Повторите попытку.":state==="done"?"PDF готов.":"Условия и доступность уточним при обращении. Выбор хранится до обновления страницы.")))));
+      mode&&h("small",{role:"status"},share==="copied"&&state===""?"Ссылка скопирована. В ней только выбранные помещения.":state==="fail"?"Не удалось создать PDF. Повторите попытку.":state==="done"?"PDF готов.":"Условия и доступность уточним при обращении. Выбор хранится до обновления страницы.")))));
  }
  return {Chooser,Brief};
 }

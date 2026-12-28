@@ -128,3 +128,9 @@ dialog.pick-modal {color:#191d1b;background:#fff;width:min(1060px,96vw);border:n
 :is([data-kind=abk],[data-kind=magnum]) .gl-tiles[data-mode=renders] button:nth-child(n){grid-column:auto}
 .sv-story[data-kind=auto] .gl-tiles button:nth-child(n+6){grid-column:span 2}
 .sv-story[data-kind=auto] .gl-tiles button:nth-child(n+3) span{font-size:clamp(11px,2.9vw,14px);padding-inline:7px}}
+
+.pick-caption .pick-copy{margin-left:auto;width:auto;display:flex;align-items:center;gap:6px;border-radius:24px;padding:0 14px;font-size:13px;font-weight:750;background:#e5f6ef;color:#104333}
+.pick-caption .pick-copy:hover{background:#ceeedf}
+.pick-manual{padding:0 20px 6px;font-size:12px}
+.pick-manual input{display:block;border:1px solid #b7c5c2;border-radius:8px;width:100%;padding:6px 8px;margin-top:4px;font-size:16px}
+@media(max-width:445px){.pick-caption .pick-copy{width:40px;padding:0;justify-content:center}.pick-copy span{display:none}}

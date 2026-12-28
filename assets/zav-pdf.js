@@ -155,17 +155,17 @@ export async function renderProposal({
     copy("По соседству работают продуктовый магазин «Монетка» и кафе Globus Music Hall. В кафе проходят квизы и другие мероприятия.",left,431,width,12,ink,17);
     if(audience) {
       box(left,474,width,92,ink);
-      label("Около "+audience.guests,left+15,518,28,gold);
-      label("гостей на одном мероприятии",left+15,544,11,white,false);
+      label("15 дат",left+15,518,28,gold);
+      label("в афише декабря 2026 года",left+15,544,11,white,false);
       box(left+width/2,491,.75,56,"#6a6b61");
-      label(audience.weekly,left+width/2+18,518,28,gold);
-      label("мероприятия в неделю",left+width/2+18,544,11,white,false);
-      copy("Оценка собственника по мероприятиям кафе. Поток покупателей у витрины отдельно не измеряли.",left,587,width,10.5,muted,14);
+      label("4 квиза",left+width/2+18,518,28,gold);
+      label("и 7 корпоративов за месяц",left+width/2+18,544,11,white,false);
+      copy("Афиша показывает программу кафе. Чтобы оценить поток у витрины, сравните число проходов днём и перед игрой.",left,587,width,10.5,muted,14);
     }
     const hall=property.tenants.find(item=>item.id==="hall");
-    link("Группа кафе ВКонтакте",property.vk,left,634);
+    link("Календарь · PDF",site+"Globus-events.pdf",left,634);
     if(hall?.events) link("Афиша Globus Music Hall",hall.events,left+182,634);
-    if(audience?.quizCommunity) link("Квизы в Надыме",audience.quizCommunity,left+376,634);
+    link("Отзывы о кафе","https://yandex.ru/maps/org/globus/90152552865/reviews/",left+376,634);
     if(property.loadingNote) {
       label("Разгрузка",left,675,15);
       copy(property.loadingNote,left+110,673,width-110,11,ink,15);

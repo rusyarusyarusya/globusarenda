@@ -52,7 +52,7 @@ export async function renderCard({id, zone, contacts, asset}) {
   line("А Р Е Н Д А",151,121,20);
   line("Н А Д Ы М",1016,103,29,800,ink,300,"right");
   line(abk?"АБК":magnum?"Магнум 1":auto?"Тёплая стоянка и автосервис":river ? "Globus на Набережной" : "Globus на Заводской",58,246,91);
-  line(abk?"Проект в планах":magnum?"Торговые помещения":auto?"Подготовка к открытию":river ? "ул. Набережная им. Оруджева, 26А" : "ул. Заводская, 1/5",62,313,41,600);
+  line(abk?"Проект в планах":magnum?"ул. Набережная им. Оруджева, 22А":auto?"Подготовка к открытию":river ? "ул. Набережная им. Оруджева, 26А" : "ул. Заводская, 1/5",62,313,41,600);
   // The two transparent exports have different amounts of padding.
   if (auto) {
     facade.forEach((pic,i)=>{

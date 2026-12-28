@@ -1,3 +1,5 @@
+import {createFit} from "./room-fit.js";
+import {createField} from "./field.js";
 import {createLook} from "./look.js";
 import { createStories } from "./object-stories.js";
 import { projects } from "./projects.js";
@@ -105,19 +107,31 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
       open && h(SharePanel,{id,zone,contacts,dismiss:()=>show(false)}));
   }
 
+  const Fit=createFit({React});
+  const {Vicinity,EventPanel}=createField({React,asset,icon});
   function Sources({property}) {
+    const [reviews,display]=useState(false);
+    const reviewPage = "https://yandex.ru/maps/org/globus/90152552865/reviews/";
     const [open,toggle]=useState(false);
     const search="https://2gis.ru/search/"+encodeURIComponent("Надым, ул. Заводская, 1/5");
-    const source=(href,title,label)=>h("a",{href,target:"_blank",rel:"noreferrer"},
+    const source=(href,title,label)=>h("a",{href,target:href.startsWith("#")?undefined:"_blank",rel:"noreferrer"},
       h("span",null,h("strong",null,title),h("small",null,label)),icon("send"));
     return h("div",{className:"gl-sources"},
       h("div",{className:"gl-source-head"},
-        h("h3",null,icon("camera"),"Фотографии и адрес"),
+        h("h3",null,icon("camera"),"Фото, отзывы и дорога"),
         h("button",{className:"gl-inline","aria-expanded":open,"aria-controls":"gl-yandex-map",onClick:()=>toggle(!open)},icon("pin"),open?"Закрыть карту":"Карта на сайте")),
       h("div",{className:"gl-source-cards"},
         source(yandexPhotos,"Фото на Яндекс Картах","Фасад, вход и интерьер кафе"),
-        source(property.vk,"Globus Music Hall","События в группе ВКонтакте"),
+        source(reviewPage,"Отзывы в Яндекс Картах","О кафе Globus Music Hall"),
+        source("#events","Афиша кафе","Квизы, музыка и встречи"),
         source(search,"Адрес в 2ГИС","Поиск по Заводской, 1/5")),
+      h("div",{className:"field-reviews",id:"reviews"},
+        h("div",null,h("h3",null,"Что пишут гости кафе"),h("p",null,"Отзывы относятся к Globus Music Hall. Виджет Яндекса загрузится только по нажатию.")),
+        h("button",{type:"button",className:"field-solid","aria-expanded":reviews,"aria-controls":"hall-feedback",onClick:()=>display(!reviews)},reviews?"Скрыть отзывы":"Показать отзывы",icon(reviews?"minus":"plus"))),
+      h("div",{id:"hall-feedback",hidden:!reviews},reviews&&h("div",{className:"field-widget"},
+        h("iframe",{title:"Отзывы о кафе «Глобус» на Яндекс Картах",src:"https://yandex.ru/maps-reviews-widget/90152552865?comments",referrerPolicy:"no-referrer",height:520,width:"100%"}),
+        h("div",null,h("strong",null,"Globus Music Hall"),h("p",null,"Надым, Заводская, 1/5"),external(reviewPage,"Все отзывы в Яндексе","gl-inline"),external(property.vk,"Сообщество кафе","gl-inline"),h("small",null,"Если виджет не открылся, перейдите в карточку кафе.")))),
+      h(Vicinity,{address:property.address}),
       h("div",{id:"gl-yandex-map",hidden:!open},open&&h("div",{className:"gl-map"},
         h("iframe",{title:"Глобус на Заводской · Яндекс Карты",src:yandexWidget,referrerPolicy:"no-referrer",allowFullScreen:true}),
         external(property.mapUrl,"Открыть карточку в Яндекс Картах"))));
@@ -161,7 +175,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
           img(slide),h("span",null,slide[1],icon("expand"))))),
       slides.length>5 && h("button",{className:"gl-more","aria-expanded":all,onClick:()=>expand(!all)},all ? "Свернуть галерею" : "Показать все кадры · "+slides.length,icon(all?"minus":"plus")),
       isMain && real.length>0 && h(Sources,{property}),
-      active && h(Look,{slides,index:current,set,move,label,startShow}));
+      active && h(Look,{id,slides,index:current,set,move,label,startShow}));
   }
 
   function Model({expanded, enlarge, view, setView}) {
@@ -364,7 +378,10 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const openMap = "https://yandex.ru/maps/?rtext=~"+encodeURIComponent(project.address)+"&rtt=";
     const planFile = h("a",{href:asset("Globus-26A.pdf"),download:"Глобус-26А-План.pdf",className:"gl-inline"},"Скачать план · PDF",icon("download"));
     const hasGallery = published[project.id]?.length || illustrations[project.id]?.length;
-    const draft = zone ? {...project,subject: project.subject+" («"+zone.name+"», "+zone.area+" м² по проекту)",question:"Доступна ли эта площадь и какие условия можно обсудить?"}:project;
+    const draft = zone?.id==="islands" ? {
+      ...project,subject:project.subject+" (островная торговля)",
+      question:"Какие размеры отдельных островов и условия размещения можно обсудить?"
+    } : zone ? {...project,subject: project.subject+" («"+zone.name+"», "+zone.area+" м² по проекту)",question:"Доступна ли эта площадь и какие условия можно обсудить?"}:project;
     return h("main",{className:"upcoming-page gl-river","data-kind":"river"},
       h("section",{className:"gl-hero","data-night":view==="night",id:"project-overview"},
         h("div",{className:"wrap"},
@@ -399,8 +416,9 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
             zone && h("div",{className:"gl-share-actions"},
               h("button",{className:"gl-inline gl-share",onClick:shareZone,"aria-live":"polite"},linkMessage||"Скопировать ссылку",icon("copy")),
               h(ShareButton,{key:zone.id,id:project.id,zone,contacts:property})),
+            h(Fit,{zone,key:"fit-"+zone?.id}),
             h(ProposalFiles,{zone,property,project,key:zone?.id || "blank"}))),
-        h(Brief,{id:project.id}),h(Attachments,{id:project.id}),h(Worksheet)),
+        h("div",{className:"field-doc-tools"},h(Brief,{id:project.id}),h("a",{className:"choose-brief",href:asset("Globus-viewing.xlsx"),download:"Глобус-сравнение.xlsx"},"Сравнить расходы · Excel",icon("download"))),h(Attachments,{id:project.id}),h(Worksheet)),
       h(Gallery,{id:project.id,property:project,contacts:property}),
       h("section",{className:"wrap gl-about project-about",id:"project-naberezhnaya/about",tabIndex:-1,"aria-labelledby":"about-title"},
         h("div",{className:"about-heading"},
@@ -415,8 +433,9 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
             catch {window.prompt("Скопировать адрес",project.address);}
           }},copied?"Адрес скопирован":"Скопировать адрес")),
         h("div",{className:"gl-address-facts"},
-          h("div",null,h("h3",null,"Вход с Набережной"),h("p",null,"По проекту главный вход ведёт в общий холл. Слева расположено кафе, справа — зал магазина. Для разгрузки предусмотрен навес с тыльной стороны.")),
+          h("div",null,h("h3",null,"Вход с Набережной"),h("p",null,"По проекту из тамбура посетители попадают в холл площадью 138,10 м². Слева кафе, справа зал магазина.")),
           h("div",null,h("h3",null,"Две парковки на 27 мест"),h("p",null,"На плане участка предусмотрены парковки на 20 и 7 машин. Со стороны Набережной отмечена остановка общественного транспорта.")),
+          h("div",null,h("h3",null,"Раздельная загрузка"),h("p",null,"Для кафе и магазина запроектированы отдельные места приёма поставок под общим навесом площадью 219,19 м².")),
           h("div",{className:"gl-links"},external(openMap+"auto","На машине"),external(openMap+"pd","Пешком"))),
         h("a",{href:navigation,className:"btn primary"},"Связаться",icon("send"))),
       h(Inquiry,{project:draft,property,zone,clearZone:()=>select(null)}),
@@ -431,10 +450,10 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
   function AbkFiles({project,property}){
     return h("section",{className:"wrap sv-files abk-files",id:"project-abk/proposal"},
       h("div",null,h("h2",null,"Ваши требования к АБК"),h("p",null,"Запишите, сколько нужно рабочих мест и как вы планируете принимать посетителей. Площади и сроки пока не утверждены.")),
-      h("div",{className:"sv-file-actions"},h(Brief,{id:project.id}),
+      h("div",{className:"sv-file-actions"},h(Brief,{id:project.id}),h("a",{href:asset("Globus-viewing.xlsx"),download:"Глобус-сравнение.xlsx"},"Сравнение · Excel",icon("download")),
         h("a",{href:asset("Globus-abk.pptx"),download:"Глобус-АБК.pptx"},"Презентация",icon("download")),
         h(ShareButton,{id:project.id,contacts:property})));
   }
   const ProjectStory=createStories({React,asset,Brief,Gallery,Cards,Inquiry,Modal,ShareButton,icon});
-  return {RiverPage,ProjectStory,AbkFiles,Gallery,Attachments,Worksheet};
+  return {EventPanel,RiverPage,ProjectStory,AbkFiles,Gallery,Attachments,Worksheet};
 }

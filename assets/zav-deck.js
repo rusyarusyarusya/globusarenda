@@ -173,15 +173,14 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
   traffic.text("Globus Music Hall",489,161,430,36,25,{...bold,color:white});
   traffic.text("Кафе напротив главного входа",490,200,426,31,16,highlight);
   if(property.audience){
-    const {guests,weekly}=property.audience;
-    traffic.text("≈ "+guests,488,240,213,58,43,highlight);
-    traffic.text(weekly,718,240,195,58,43,highlight);
-    traffic.text("гостей на одном\nмероприятии",490,302,208,48,17,{color:white});
-    traffic.text("мероприятия\nв неделю",719,302,200,48,17,{color:white});
+    traffic.text("15",488,240,213,58,43,highlight);
+    traffic.text("4",718,240,195,58,43,highlight);
+    traffic.text("дат в афише\nдекабря 2026",490,302,208,48,17,{color:white});
+    traffic.text("квиза среди\nэтих анонсов",719,302,200,48,17,{color:white});
   }
-  if(hall?.events)traffic.text("Афиша кафе",490,366,178,32,16,{...highlight,url:hall.events});
-  traffic.text("Группа ВКонтакте",689,366,226,32,16,{...highlight,url:property.vk});
-  traffic.text("Посещаемость мероприятий приведена по оценке собственника. Поток у витрины отдельно не измеряли.",39,430,883,48,15,{color:lightText});
+  if(hall?.events)traffic.text("Календарь · PDF",490,366,178,32,16,{...highlight,url:web+"Globus-events.pdf"});
+  traffic.text("Отзывы о кафе",689,366,226,32,16,{...highlight,url:"https://yandex.ru/maps/org/globus/90152552865/reviews/"});
+  traffic.text("По афише кафе. Чтобы оценить поток у витрины, сравните число проходов днём и перед игрой.",39,430,883,48,15,{color:lightText});
 
   if(property.loadingNote){
     const service=create("Витрина и приём поставок","Объект в 3D",ivory);

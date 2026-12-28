@@ -152,3 +152,33 @@ dialog.gl-modal:has(.sv-watch) .gl-modal-title button {color:#212523}
   .scene:not(.fallback) .marker.east {padding:4px 6px;font-size:11px}
   .scene:not(.fallback) .marker.east svg {display:none}
 }
+
+/* A gallery still opens its precise moment in the same dialog. */
+.gl-large .look-tools.sv-timed {gap:8px}
+.gl-large .look-tools.sv-timed .sv-moment,.sv-chapters .sv-return {
+  display:flex;justify-content:center;align-items:center;gap:6px;
+  background:#ffcd36;color:#161716;font-weight:780;border-radius:25px;
+  min-height:42px;font-size:14px;padding:7px 13px;white-space:nowrap;
+}
+.sv-chapters .sv-return {grid-column:1/-1}
+.gl-large .look-tools.sv-timed .sv-moment:hover:not(:disabled),.sv-chapters .sv-return:hover {background:#ffdf7b}
+@media(max-width:620px){
+  .sv-from-photo video{height:clamp(145px,calc(94dvh - 312px),55dvh)}
+}
+@media(max-width:480px){
+  .gl-large .look-tools.sv-timed {padding:6px 8px;gap:3px}
+  .gl-large .look-tools.sv-timed>button,.gl-large .look-tools.sv-timed .sv-moment {padding:6px 8px;font-size:12px}
+  .gl-large .look-tools.sv-timed>div button {min-width:36px;width:36px}
+}
+@media(max-width:360px){
+  .gl-large .look-tools.sv-timed .sv-moment svg {display:none}
+  .gl-large .look-tools.sv-timed>button,.gl-large .look-tools.sv-timed .sv-moment {padding-inline:5px;font-size:11.5px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .sv-from-photo {display:flex;align-items:flex-start;padding:5px 10px;gap:10px}
+  .sv-from-photo video{width:48%;height:calc(94dvh - 75px);min-height:125px}
+  .sv-from-photo .sv-chapters {grid-template-columns:1fr 1fr;gap:4px}
+  .sv-from-photo .sv-chapters img {display:none}
+  .sv-from-photo .sv-chapters button {grid-template-columns:1fr;font-size:12px;gap:0;padding:4px;min-height:40px;text-align:center}
+  .sv-from-photo .sv-chapters a {grid-column:1/-1;min-height:36px}
+}

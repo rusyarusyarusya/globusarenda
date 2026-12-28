@@ -1,3 +1,5 @@
+import {createDetails} from "./detail-view.js";
+
 // Illustrative furniture study for the future ABK project.
 // Scene units are arbitrary. There is no measured floor plan for this project.
 const views = [
@@ -195,7 +197,8 @@ export function createAbk({React}){
   const action=(label,click,child,props={})=>h("button",{type:"button",title:label,"aria-label":label,onClick:click,...props},child);
   const svg=d=>h("svg",{viewBox:"0 0 24 24",width:19,height:19,fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},h("path",{d}));
   const reduced=()=>document.documentElement.dataset.motion==="off"||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return function AbkView(){
+  const {Study,useScene}=createDetails(React);
+  function Concept(){
     const ref=useRef(null),camera=useRef(views[0].slice(1)),drag=useRef(null),frame=useRef(null);
     const [view,pick]=useState(0),[tour,play]=useState(false),[zoom,setZoom]=useState(1);
     const draw=()=>{if(ref.current)paint(ref.current,camera.current);};
@@ -262,5 +265,9 @@ export function createAbk({React}){
           h(React.Fragment,null,svg(tour?"M8 5v14M16 5v14":"M6 4v16l13-8Z"),h("span",null,tour?"Стоп":"Тур")),
           {className:"abkv-play"}),
         ...views.map(([name],i)=>action(name,()=>target(i),name,{key:name,"aria-pressed":view===i}))));
+  }
+  return function AbkView(){
+    const [scene,choose,ref]=useScene("abk");
+    return h("div",{className:"dv-abk",ref},h(Study,{scene,choose,office:h(Concept)}));
   };
 }

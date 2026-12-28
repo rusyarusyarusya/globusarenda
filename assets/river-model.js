@@ -257,6 +257,11 @@ function paint(ctx, width, height, yaw, tilt, zoom, night) {
   });
   const right = () => wall(57,0,0,1,36,w=>{
     w.pane(0,6.4,.42,4.2,4);
+    // Return face of the steel post on the corner, also visible in river-corner.js.
+    w.front(.03,()=>{
+      rect(0,.42,.15,4.2,tint("#6c7984","#586579"));
+      rect(.115,.42,.035,4.2,tint("#455365","#333f52"));
+    });
     w.panel(0,4.6,8.7,2.98,.24);
     w.panel(6.4,0,2.3,4.62,.24);
     w.pane(15.6,4.2,3.16,1.26,2);
@@ -302,7 +307,11 @@ function paint(ctx, width, height, yaw, tilt, zoom, night) {
   }
   const facade = () => wall(0,0,1,0,57,w=>{
     w.pane(0,17,.33,4.3,10);
-    w.pane(52,5,.33,4.3,3);
+    w.pane(52,5,.42,4.2,3);
+    w.front(.03,()=>{
+      rect(56.85,.42,.15,4.2,tint("#c6cdd0","#8894a8"));
+      rect(56.965,.42,.035,4.2,tint("#e2e8ea","#adb6c8"));
+    });
     w.front(.06,()=>{
       rect(0,.04,17,.38,tint("#56636b","#59647a"));
       rect(52,.04,5,.38,tint("#56636b","#59647a"));

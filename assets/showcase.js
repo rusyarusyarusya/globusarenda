@@ -1,3 +1,4 @@
+import {createDetails} from "./detail-view.js";
 import {createFit} from "./room-fit.js";
 import {createField} from "./field.js";
 import {createLook} from "./look.js";
@@ -27,9 +28,15 @@ const symbols = {
   rotate:"M5 17c-2-1-3-2.6-3-4.5C2 9.5 6 7 12 7s10 2.5 10 5.5S18 18 12 18h-2m3-3-3 3 3 3",
 };
 const base = "#project-naberezhnaya";
+// A repeated jump to the current hash does not fire hashchange.
+function revisitStudy(event) {
+  if(location.hash!==event.currentTarget.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+  document.querySelector(".dv-abk, .gl-building")?.scrollIntoView({block:"center",behavior:"instant"});
+}
 const zoneTitle = zone => zone.name + " · " + zone.area + " м²";
 
 export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) {
+  const {Study,useScene}=createDetails(React);
   const {Brief}=createChooser({React,asset,saveFile});
   const {Attachments,Worksheet}=createAttachments({React,asset});
   const {createElement: h, useState, useRef, useEffect, Fragment} = React;
@@ -160,7 +167,8 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
         h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Стоянка и автосервис":id==="abk"?"Пример офиса":id==="magnum-1"?"Залы и входы":property.name),
-        (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts})),
+        (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts}),
+        id==="abk"&&h("a",{className:"gl-inline",href:"#project-abk/office",onClick:revisitStudy},icon("rotate"),"Тур по офису")),
       isMain && !real.length && h(Sources,{property}),
       h("div",{className:"gl-gallery-head"},
         tabs.length>1 ? h("div",{className:"gl-switch",role:"group","aria-label":"Материалы объекта"},
@@ -178,7 +186,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
       active && h(Look,{slides,index:current,set,move,label,startShow}));
   }
 
-  function Model({expanded, enlarge, view, setView}) {
+  function Model({expanded, enlarge, view, setView, openCorner}) {
     const canvas = useRef(null), controller=useRef(null);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
@@ -229,7 +237,11 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     if(failed) return h("a",{className:"gl-static",href:base+"/plan"},h("img",{src:asset("assets/river-plan.svg"),alt:"Открыть схему первого этажа"}));
     return h("div",{className:"gl-model","data-view":view},
       h("div",{className:"gl-switch",role:"group","aria-label":"Ракурс модели"},
-        cameras.map(([id,title])=>h("button",{key:id,onClick:()=>switchView(id),"aria-pressed":id===view},title))),
+        cameras.map(([id,title])=>h("button",{key:id,onClick:()=>switchView(id),"aria-pressed":id===view},title)),
+        h("button",{type:"button",className:"gl-corner",title:"Угловая витрина · Сравнить стройку и проект",
+          onClick:()=>{tour(null);openCorner()}},
+          h("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,"aria-hidden":true},
+            h("path",{d:"M12 2v20M9 5H3v14h6M15 5h6v14h-6M5 10l2 2-2 2m14-4-2 2 2 2"})),"Витрина")),
       h("canvas",{ref:canvas,tabIndex:0,role:"img",onPointerDown:()=>tour(null),onKeyDown:onKeys,
         "aria-label":"3D-модель по проекту. Для смены ракурса используйте стрелки влево и вправо, для масштаба плюс и минус. Home возвращает фасад."}),
       loading && h("span",{className:"gl-wait",role:"status"},"Загружаем модель…"),
@@ -373,7 +385,12 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
       const details=document.querySelector(".upcoming-page .idea-form");
       if(details) details.open=true;
     };
-    const modelProps={view,setView,enlarge:()=>show("model")};
+    const [detail,pick,holder]=useScene("naberezhnaya");
+    const openCorner=()=>{
+      show(null);setView("front");pick("corner");
+      requestAnimationFrame(()=>holder.current?.querySelector(".dv-back")?.focus({preventScroll:true}));
+    };
+    const modelProps={view,setView,enlarge:()=>show("model"),openCorner};
     const planProps={selected:zone,select,enlarge:()=>show("plan")};
     const openMap = "https://yandex.ru/maps/?rtext=~"+encodeURIComponent(project.address)+"&rtt=";
     const planFile = h("a",{href:asset("Globus-26A.pdf"),download:"Глобус-26А-План.pdf",className:"gl-inline"},"Скачать план · PDF",icon("download"));
@@ -383,7 +400,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
       question:"Какие размеры отдельных островов и условия размещения можно обсудить?"
     } : zone ? {...project,subject: project.subject+" («"+zone.name+"», "+zone.area+" м² по проекту)",question:"Доступна ли эта площадь и какие условия можно обсудить?"}:project;
     return h("main",{className:"upcoming-page gl-river","data-kind":"river"},
-      h("section",{className:"gl-hero","data-night":view==="night",id:"project-overview"},
+      h("section",{className:"gl-hero","data-night":!detail&&view==="night",id:"project-overview"},
         h("div",{className:"wrap"},
           h("div",{className:"gl-intro"},
             h("span",{className:"gl-badge"},h("i",null),"Скоро открытие"),
@@ -396,7 +413,8 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
             h("div",{className:"gl-docs"},
               h("a",{href:base+"/proposal",className:"gl-inline"},"Скачать КП",icon("download")),
               planFile,hasGallery&&h("a",{href:base+"/gallery",className:"gl-inline"},"Галерея",icon("camera")))),
-          h(Model,modelProps))),
+          h("div",{ref:holder,className:"gl-building"},
+            detail?h(Study,{scene:detail,choose:pick}):h(Model,modelProps)))),
       h("section",{className:"wrap gl-plan",id:"project-naberezhnaya/plan"},
         h("div",{className:"gl-heading"},h("h2",null,"План помещений"),planFile),
         h("p",{className:"gl-lead"},"Выберите зону на схеме или в списке. Площади указаны по проекту. Доступность и условия аренды уточним при обращении."),
@@ -409,7 +427,8 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
                 h("strong",null,item.area," м²")))),
             h("div",{className:"gl-selected", "aria-live":"polite"},
               h("h3",null,zone ? zoneTitle(zone) : "Какая площадь вам нужна?"),
-              h("p",null,zone ? zone.description : "Соберите предложение по выбранной зоне или опишите свой формат.")),
+              h("p",null,zone ? zone.description : "Соберите предложение по выбранной зоне или опишите свой формат."),
+              zone?.id==="market" && h("a",{className:"dv-market",href:base+"/corner",onClick:revisitStudy},icon("rotate"),"Сравнить фасад в 3D")),
             h("div",{className:"gl-actions"},
               h("a",{className:"btn primary",href:navigation,onClick:contact},zone?"Обсудить аренду":"Предложить формат",icon("send")),
               zone && h("button",{className:"gl-clear",onClick:()=>select(null)},"Снять выбор")),

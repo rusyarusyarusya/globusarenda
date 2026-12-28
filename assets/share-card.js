@@ -1,6 +1,7 @@
 // A printable 4:5 card. Render on demand from public data only, without
 // access to enquiry text, attachments or the visitor's current URL.
 import QRCode from "./browser-Mfnuq5tu.js";
+import { published } from "./media.js";
 import { publicLink } from "./public-link.js";
 
 async function image(src) {
@@ -14,12 +15,14 @@ export async function renderCard({id, zone, contacts, asset}) {
   const river = id === "naberezhnaya";
   const ink = river ? "#073f57" : "#171916";
   const accent = river ? "#9be8f2" : "#ffcf32";
-  const [facade, logo, qr] = await Promise.all([
+  const cover = published[id]?.[0];
+  const [facade, logo, qr, photo] = await Promise.all([
     image(asset(river ? "river-front.webp" : "facade.png")),
     image(asset(river ? "brand-river.svg" : "brand.svg")),
     QRCode.toDataURL(publicLink(id,zone),{
       errorCorrectionLevel:"M", scale:7, margin:4, color:{dark:ink,light:"#ffffff"}
     }).then(image),
+    cover && image(asset(cover[0])).catch(()=>null),
     document.fonts.ready
   ]);
   const canvas = document.createElement("canvas");
@@ -50,9 +53,18 @@ export async function renderCard({id, zone, contacts, asset}) {
   line(river ? "Globus на Набережной" : "Globus на Заводской",58,246,91);
   line(river ? "ул. Набережная им. Оруджева, 26А" : "ул. Заводская, 1/5",62,313,41,600);
   // The two transparent exports have different amounts of padding.
-  if (river) c.drawImage(facade,14,207,1052,631);
+  if (photo) {
+    const k=Math.min(952/photo.naturalWidth,352/photo.naturalHeight);
+    const w=Math.round(photo.naturalWidth*k), h=Math.round(photo.naturalHeight*k);
+    const x=Math.round(540-w/2), y=Math.round(537-h/2);
+    c.save();
+    rect(x,y,w,h,18,"#fff");
+    c.clip();
+    c.drawImage(photo,x,y,w,h);
+    c.restore();
+  } else if (river) c.drawImage(facade,14,207,1052,631);
   else c.drawImage(facade,-48,263,1176,530);
-  line(river ? "3D по проекту" : "3D-визуализация",1016,756,23,600,ink,400,"right");
+  line(photo ? cover[1] : river ? "3D по проекту" : "3D-визуализация",1016,756,23,600,ink,950,"right");
 
   rect(0,795,1080,555,[48,48,0,0],ink);
   const heading = zone ? zone.name+" · "+zone.area+" м²" : river ? "Обсудим аренду заранее" : "Торговое помещение";

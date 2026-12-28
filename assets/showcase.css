@@ -19,9 +19,9 @@ header .dropdown a { white-space: normal; }
 .gl-badge i { width:8px; height:8px; background:#079393; border-radius:50%; }
 .gl-intro h1 { text-wrap:balance; font-size:clamp(49px,4.75vw,86px); line-height:1.02; margin: .36em 0; }
 .gl-location { display:inline-flex; gap:7px; align-items:center; font-size:clamp(15px,1.08vw,19px); font-weight:720; }
-.gl-intro p,.gl-lead,.gl-selected p,.gl-live p { line-height:1.5; color:#335667; font-size:clamp(15px,1.06vw,19px); text-wrap:pretty; }
+.gl-intro p,.gl-lead,.gl-selected p { line-height:1.5; color:#335667; font-size:clamp(15px,1.06vw,19px); text-wrap:pretty; }
 .gl-intro p { margin-block:18px 26px; max-width:30em; }
-.gl-actions,.gl-docs,.gl-links,.gl-heading,.gl-tools,.gl-tools>span,.gl-live,.gl-live>div,.gl-chosen { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.gl-actions,.gl-docs,.gl-links,.gl-heading,.gl-tools,.gl-tools>span,.gl-chosen { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
 .gl-river .gl-actions .primary,.gl-done { color:white; background:var(--ink); }
 .gl-river .gl-actions .secondary { color:var(--ink); background:white; border:1px solid #073f5714; }
 .gl-river .gl-actions .btn { padding-inline:clamp(16px,1.45vw,25px); gap:12px; }
@@ -45,7 +45,7 @@ header .dropdown a { white-space: normal; }
 .gl-switch button { padding:9px clamp(12px,1.25vw,23px); min-height:42px; font-size:clamp(14px,1vw,17px); font-weight:750; border-radius:12px; }
 .gl-switch button[aria-pressed=true], .gl-switch button:hover { background:#fff; color:var(--ink); box-shadow:0 2px 12px #00354b0c; }
 .gl-model[data-view="night"] .gl-switch { background:#ffffff18; }
-.gl-tools,.gl-heading,.gl-chosen,.gl-live { justify-content:space-between; }
+.gl-tools,.gl-heading,.gl-chosen { justify-content:space-between; }
 .gl-tools { gap:5px; font-size:14px; font-weight:690; }
 .gl-tools>div { border-radius:30px; background:#fff; color:var(--ink); display:flex; box-shadow:0 5px 20px #1646540d; }
 .gl-tools button,.gl-modal-title button,.gl-large button { width:46px; height:46px; display:grid; place-items:center; border-radius:50%; }
@@ -74,8 +74,8 @@ header .dropdown a { white-space: normal; }
 .gl-zone-list button:hover { background:#eaf9fc; }
 .gl-zone-list button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:white; }
 .gl-selected { margin-block:24px 16px; }
-.gl-selected h3,.gl-live h3,.gl-address-facts h3 { font-size:clamp(20px,1.5vw,28px); }
-.gl-selected p,.gl-live p,.project-about .gl-address-facts p { margin-top:8px; font-size:clamp(14px,1vw,17px); }
+.gl-selected h3,.gl-address-facts h3 { font-size:clamp(20px,1.5vw,28px); }
+.gl-selected p,.project-about .gl-address-facts p { margin-top:8px; font-size:clamp(14px,1vw,17px); }
 .gl-chosen { background:var(--project-panel); margin-bottom:14px; padding:10px 18px; border-radius:16px; }
 .gl-about .gl-links { column-gap:22px; margin-top:12px; }
 .gl-address-facts>div+div { margin-top:22px; }
@@ -97,10 +97,7 @@ header .dropdown a { white-space: normal; }
 .gl-tiles button[data-image^="river-night"] { background:#0a2739; }
 .gl-tiles button[data-image^="river-"] img { aspect-ratio:2.2; object-fit:contain; }
 .gl-tiles button[data-image^="river-"] span { font-size:clamp(14px,1.1vw,19px); }
-.gl-live { background:#fff4cf; padding:24px; border-radius:18px; margin-top:16px; }
-.gl-live>div:first-child { flex-wrap:nowrap; }
-.gl-live>div:first-child>svg { width:38px; height:38px; margin-right:8px; }
-.gl-live p,.gl-gallery .gl-lead { color:#4a4b45; }
+.gl-gallery .gl-lead { color:#4a4b45; }
 .gl-map { padding-top:22px; }
 .gl-map iframe { width:100%; border:none; border-radius:20px; height:min(80vh,540px); }
 dialog.gl-modal { width:min(94vw,1380px); max-width:none; max-height:95dvh; background:#f3fafb; color:var(--ink); }
@@ -163,10 +160,6 @@ dialog.gl-modal { width:min(94vw,1380px); max-width:none; max-height:95dvh; back
   .gl-tiles[data-count="3"] button:first-child { grid-column:span 2; }
   .gl-tiles button { border-radius:13px; }
   .gl-tiles button[data-image^="river-"] img { aspect-ratio:1.4; }
-  .gl-live { padding:16px; }
-  .gl-live>div:first-child>svg { display:none; }
-  .gl-live>div:last-child { flex-wrap:wrap; width:100%; gap:8px; }
-  .gl-live .btn { padding:10px 14px; gap:8px; font-size:13px; }
   .gl-blueprint { border-radius:17px; }
 }
 @media(max-width:570px) {
@@ -185,8 +178,6 @@ dialog.gl-modal { width:min(94vw,1380px); max-width:none; max-height:95dvh; back
   .gl-tools>span { font-size:12px; gap:4px; }
   .gl-modal .gl-model { padding:8px; height:68dvh; }
   .gl-modal-title { padding:8px 10px 8px 14px; font-size:14px; }
-  .gl-live .btn { flex:auto; padding-inline:10px; }
-  .gl-live .btn svg { width:16px; }
   .gl-large figcaption { padding:12px 9px; gap:8px; text-align:center; }
   .gl-large span { font-size:12px; }
   .gl-large strong { font-size:14px; }
@@ -292,3 +283,41 @@ dialog.gl-compact .gl-modal-title { border-bottom:1px solid #e4ebeb; }
 }
 .gl-send-card .gl-inline { justify-content:center; margin-top:4px; width:100%; }
 .gl-send-card small:empty { display:none; }
+
+.gl-sources { margin-top:22px; background:#fff6d8; padding:16px 22px 22px; border-radius:22px; }
+.gl-source-head,.gl-source-head h3,.gl-source-cards a,.gl-gallery-head,.gl-more { display:flex; align-items:center; gap:10px; }
+.gl-source-head,.gl-gallery-head { flex-wrap:wrap; justify-content:space-between; }
+.gl-source-head h3,.gl-gallery-head h3 { font-size:clamp(18px,1.4vw,25px); }
+.gl-source-head h3 svg { width:26px; height:26px; }
+.gl-source-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.gl-source-cards a { padding:16px 18px; border-radius:16px; background:#fff; justify-content:space-between; }
+.gl-source-cards a:first-child { background:#ffcf31; }
+.gl-source-cards a:hover { box-shadow:0 0 0 2px #171916; }
+.gl-source-cards strong,.gl-source-cards small { display:block; }
+.gl-source-cards strong { font-size:clamp(16px,1.16vw,20px); font-weight:800; }
+.gl-source-cards small { font-size:clamp(13px,.94vw,16px); margin-top:3px; color:#424336; }
+.gl-gallery-head { margin:24px 0 16px; }
+.gl-gallery-head .gl-lead { font-size:clamp(14px,1vw,17px); }
+.gl-gallery .gl-tiles[data-mode="photos"] button { min-width:0; }
+.gl-gallery .gl-tiles[data-mode="photos"] img { aspect-ratio:1.52; object-fit:cover; width:100%; }
+.gl-gallery .gl-tiles[data-mode="photos"] button>span { overflow-wrap:anywhere; background:linear-gradient(transparent,#071316db); }
+.gl-large figcaption { overflow:auto; flex-shrink:0; max-height:22dvh; overflow-wrap:anywhere; }
+.gl-large img { flex:1; min-height:0; }
+.gl-large button { position:sticky; top:0; align-self:center; }
+.gl-more { margin:18px auto 0; padding:12px 18px; background:#f6f5ef; border-radius:14px; font-weight:740; }
+@media(max-width:920px){
+  .gl-source-cards { gap:7px; }
+  .gl-source-cards a { padding:14px 12px; gap:4px; }
+  .gl-source-cards a svg { width:16px; }
+  .gl-sources { padding:12px 15px 16px; }
+}
+@media(max-width:760px){
+  .gl-source-cards { grid-template-columns:1fr; margin-top:5px; }
+  .gl-source-head { gap:0 15px; }
+  .gl-source-head h3 svg { display:none; }
+  .gl-sources { margin-top:14px; padding:16px 12px 12px; border-radius:18px; }
+  .gl-source-cards a { padding:11px 14px; border-radius:12px; }
+  .gl-source-cards small { margin-top:0; font-size:12px; }
+  .gl-gallery-head { margin:20px 0 12px; gap:6px; }
+  .gl-large figcaption { padding:10px; gap:7px; }
+}

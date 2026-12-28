@@ -107,6 +107,24 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
       open && h(SharePanel,{id,zone,contacts,dismiss:()=>show(false)}));
   }
 
+  function Sources({property}) {
+    const [open,toggle]=useState(false);
+    const search="https://2gis.ru/search/"+encodeURIComponent("Надым, ул. Заводская, 1/5");
+    const source=(href,title,label)=>h("a",{href,target:"_blank",rel:"noreferrer"},
+      h("span",null,h("strong",null,title),h("small",null,label)),icon("send"));
+    return h("div",{className:"gl-sources"},
+      h("div",{className:"gl-source-head"},
+        h("h3",null,icon("camera"),"Фотографии и адрес"),
+        h("button",{className:"gl-inline","aria-expanded":open,"aria-controls":"gl-yandex-map",onClick:()=>toggle(!open)},icon("pin"),open?"Закрыть карту":"Карта на сайте")),
+      h("div",{className:"gl-source-cards"},
+        source(yandexPhotos,"Фото на Яндекс Картах","Фасад, вход и интерьер кафе"),
+        source(property.vk,"Globus Music Hall","События в группе ВКонтакте"),
+        source(search,"Адрес в 2ГИС","Поиск по Заводской, 1/5")),
+      h("div",{id:"gl-yandex-map",hidden:!open},open&&h("div",{className:"gl-map"},
+        h("iframe",{title:"Глобус на Заводской · Яндекс Карты",src:yandexWidget,referrerPolicy:"no-referrer",allowFullScreen:true}),
+        external(property.mapUrl,"Открыть карточку в Яндекс Картах"))));
+  }
+
   function Gallery({id, property, contacts=property}) {
     const isMain = id === "globus";
     const real = published[id] ?? [];
@@ -117,34 +135,33 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     ];
     const [tab, choose] = useState(0);
     const [current, set] = useState(null);
-    const [showMap, toggle] = useState(false);
+    const [all, expand] = useState(false);
     const start = useRef(null);
     if (!tabs.length) return null;
-    const [mode, name, slides] = tabs[tab];
+    const [mode, , slides] = tabs[tab];
+    const shown = all ? slides : slides.slice(0,5);
     const move = step => set(index => (index + slides.length + step) % slides.length);
     const img = (slide, large=false) => h("img",{src:asset(slide[0]),loading:large?"eager":"lazy",alt:large?slide[1]:"",decoding:"async", draggable:false});
     const label = mode==="photos" ? "Фотография" : "Визуализация";
     const active = slides[current];
     return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
-        h("h2",null, isMain?"Глобус на Заводской": mode==="photos"?"Фотографии объекта":"Фасады по проекту"),
-        (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts}),
-        tabs.length>1 && h("div",{className:"gl-switch"},tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>choose(i)},t[1])))),
-      h("p",{className:"gl-lead"},mode==="photos" ? "Фотографии торгового центра" : isMain ?
-        "Виды в 3D. Выберите ракурс, чтобы рассмотреть его крупнее." : "Архитектурные визуализации. Вид здания после открытия может отличаться."),
-      h("div",{className:"gl-tiles","data-mode":mode,"data-count":Math.min(5,slides.length)},
-        slides.map((slide,i)=>h("button",{"data-image":slide[0],key:slide[0],onClick:()=>set(i),"aria-label":"Увеличить · "+slide[1]},
+        h("h2",null,isMain ? "Глобус на Заводской" : property.name),
+        (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts})),
+      isMain && !real.length && h(Sources,{property}),
+      h("div",{className:"gl-gallery-head"},
+        tabs.length>1 ? h("div",{className:"gl-switch",role:"group","aria-label":"Материалы объекта"},
+          tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>{choose(i);expand(false);}},t[1]+" · "+t[2].length))) :
+          h("h3",null,mode==="photos"?"Фотографии объекта":isMain?"3D-виды торгового центра":"Виды по проекту"),
+        mode==="renders" && !isMain && h("p",{className:"gl-lead"},"Архитектурные визуализации. Вид здания после открытия может отличаться."),
+        mode==="renders" && isMain && h("p",{className:"gl-lead"},"Выберите ракурс, чтобы рассмотреть его крупнее.")),
+      h("div",{className:"gl-tiles","data-mode":mode,"data-count":Math.min(5,shown.length)},
+        shown.map((slide,i)=>h("button",{"data-image":slide[0],key:slide[0],onClick:()=>set(i),"aria-label":"Увеличить · "+slide[1]},
           img(slide),h("span",null,slide[1],icon("expand"))))),
-      isMain && h("div",{className:"gl-live"},
-        h("div",null,icon("camera"),h("div",null,h("h3",null,"Фотографии посетителей"),h("p",null,"Снимки фасада и зала кафе в карточке «Глобуса» на Яндекс Картах."))),
-        h("div",null,
-          external(yandexPhotos,"Смотреть фото","btn primary"),
-          h("button",{className:"btn secondary","aria-expanded":showMap,onClick:()=>toggle(!showMap)},showMap?"Закрыть карту":"Открыть карту здесь"))),
-      showMap && h("div",{className:"gl-map"},
-        h("iframe",{title:"Глобус на Заводской · Яндекс Карты",src:yandexWidget,referrerPolicy:"no-referrer",allowFullScreen:true}),
-        external(property.mapUrl,"Открыть карточку в Яндекс Картах")),
+      slides.length>5 && h("button",{className:"gl-more","aria-expanded":all,onClick:()=>expand(!all)},all ? "Свернуть галерею" : "Показать все кадры · "+slides.length,icon(all?"minus":"plus")),
+      isMain && real.length>0 && h(Sources,{property}),
       active && h(Modal,{title:label+" "+(current+1)+" из "+slides.length,dismiss:()=>set(null),
-        keys:e=>{if (e.key==="ArrowLeft") move(-1);if (e.key==="ArrowRight") move(1);}},
+        keys:e=>{if (e.key==="ArrowLeft") move(-1);if (e.key==="ArrowRight") move(1);if (e.key==="Home") set(0);if (e.key==="End") set(slides.length-1);}},
         h("figure",{className:"gl-large","data-image":active[0],onTouchStart:e=>start.current=e.touches[0],
           onTouchEnd:e=>{
             if (!start.current) return;

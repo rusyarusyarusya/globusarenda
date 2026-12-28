@@ -1,6 +1,22 @@
 // WordprocessingML: two editable A4 sheets. Photographs are optional and always separate from the plan.
 import { publicLink } from "./public-link.js";
 
+// One set of location-specific prompts for the Word, PDF and PowerPoint exports.
+// The entire island zone is a reference area, never a proposed lease of one kiosk.
+export const briefUrl = "https://rusyarusyarusya.github.io/globusarenda/Globus-brief-naberezhnaya.pdf";
+export function discussion(zone) {
+  const [title,field,tip]=({
+    shop32:["Витрина и проход","Ширина витрины и входа","Сравните ширину витрины с габаритами оборудования. Уточните, где разместить вывеску между двумя соседними залами."],
+    shop35:["Ориентиры в холле","Место для указателя","Пройдите от главного входа до конца торговой линии. Уточните, где можно установить указатель, чтобы посетители нашли зал."],
+    shop71:["Вход и обслуживание","Размер зоны ожидания","Нанесите на план стойку и место для очереди. Уточните, подходит ли предусмотренное под аптеку помещение для вашего формата."],
+    islands:["Размер отдельного острова","Размер одного острова","Укажите длину и ширину вашего острова. Согласуйте место подключения к электросети и ширину свободного прохода в холле."],
+    market:["Путь товара до зала","Габариты поставок","Уточните путь от разгрузки до зала и размеры дверей. Запросите отдельную схему складских и подсобных помещений."],
+    cafe:["Кухня и гостевой зал","Мощность оборудования","Приложите перечень кухонной техники. Обсудите вытяжку, воду и мощность, а также расположение столов у витрин."],
+  })[zone?.id] || ["Выбор помещения","Что нужно для запуска","Отметьте подходящие зоны на плане. Для сравнения запросите ставки, состав ежемесячных расходов и сроки передачи помещений."];
+  const label=zone ? (zone.id==="islands"?"Вся зона островов":zone.name)+" · "+zone.area+" м²" : "";
+  return {title,field,tip,label};
+}
+
 const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const packages = "http://schemas.openxmlformats.org/package/2006/relationships";
@@ -91,7 +107,7 @@ function diagram(label, index=1, rel="plan", cx=6192000, cy=4300000) {
 
 async function photoSheet([path,title,caption],i,asset) {
   const image=new Image();
-  image.src=asset(path);
+  image.src=/^(data:|blob:)/i.test(path)?path:asset(path);
   await image.decode();
   const ratio = Math.min(1,1600 / Math.max(image.naturalWidth,image.naturalHeight));
   const canvas=document.createElement("canvas");
@@ -108,7 +124,8 @@ function sheets(zone, project, property, images) {
   const total=2+Math.ceil(images.length/2);
   const header = page=>paragraph("GLOBUS    /    АРЕНДА",10,teal,true,
     {page:page>1,after:18,tab:"НАДЫМ    •    0"+page+"   /   0"+total});
-  const selected = zone ? zone.name+"   ·   "+zone.area+" м²" : "Помещение и площадь по согласованию";
+  const {title,field,tip,label}=discussion(zone);
+  const selected=label || "Помещение и площадь по согласованию";
   const values = [
     ["Помещение", zone ? zone.name : "__________________________"],
     [zone?.id==="islands" ? "Общая площадь зоны" : "Площадь", zone ? zone.area+" м² по проекту" : "_________ м²"],
@@ -118,7 +135,7 @@ function sheets(zone, project, property, images) {
     ["НДС и коммунальные услуги", "__________________________"],
     ["Обеспечительный платёж", "______________ ₽"],
     ["Арендные каникулы", "_________ дней"],
-    ["Что нужно для запуска", "__________________________"],
+    [field, "__________________________"],
   ];
   const contacts = table([3400,3960,width-7360], [[
     [ink,paragraph(property.phone,11,white,true,{link:"phone"})],
@@ -129,7 +146,7 @@ function sheets(zone, project, property, images) {
     header(1),
     paragraph("Коммерческое предложение",25,ink,true,{after:5}),
     paragraph(project.name,16,teal,true,{after:4}),
-    paragraph(project.address,10,slate,false,{after:16}),
+    paragraph(project.address,10,teal,false,{after:16,link:"map"}),
     table([width],[[[ink,
       paragraph("АРЕНДА   /   ПРЕДВАРИТЕЛЬНЫЕ УСЛОВИЯ",9,"B2EFEB",true,{after:5})+
       paragraph(selected,17,white,true)]]],220),
@@ -140,7 +157,8 @@ function sheets(zone, project, property, images) {
       [i%2?"F1F7F8":"F8FBFC", paragraph(value,11,ink,i<2,{field:{label:title,id:101+i}})],
     ]),164),
     paragraph("Как обсудить аренду",15,ink,true,{before:17,after:5}),
-    paragraph("Пришлите заполненный файл по почте или позвоните нам. Уточним доступность помещения, обсудим ваши требования и согласуем условия.",11,slate,false,{after:14}),
+    paragraph("Пришлите заполненный файл по почте или позвоните нам. Уточним доступность помещения и обсудим подготовку к открытию.",11,slate,false,{after:5}),
+    paragraph("Открыть лист для обсуждения в PDF",11,teal,true,{link:"brief",after:11}),
     contacts,
     paragraph("Информация носит предварительный характер и не является публичной офертой. Площадь, сроки и условия аренды определяются по соглашению сторон.",9,slate,false,{before:10}),
     header(2),
@@ -149,8 +167,8 @@ function sheets(zone, project, property, images) {
     diagram("Проектная схема первого этажа. "+selected),
     table([width],[[[mist,paragraph(selected,15,ink,true,{after:4})+
       paragraph(zone?.description || "Главный вход со стороны Набережной ведёт в холл. Слева расположено кафе, справа — большой торговый зал.",11,slate)]]],220),
-    paragraph("Расположение",15,ink,true,{before:15,after:4}),
-    paragraph(project.address,11,slate,false,{after:5}),
+    paragraph(title,15,ink,true,{before:15,after:4}),
+    paragraph(tip,11,slate,false,{after:10}),
     paragraph("Открыть адрес на Яндекс Картах",11,teal,true,{link:"map",after:4}),
     paragraph(zone ? "Показать выбранную зону на плане" : "Посмотреть проект на сайте",11,teal,true,{link:"site",after:10}),
     contacts,
@@ -195,6 +213,7 @@ export async function buildProposal({zone, property, project, asset, photos=[]})
       ["phone","tel:"+property.phone.replace(/[^+0-9]/g,"")],
       ["mail","mailto:"+property.email],
       ["vk",property.vk],
+      ["brief",briefUrl],
       ["site",publicLink(project.id,zone)],
       ["map",project.mapUrl || "https://yandex.ru/maps/?text="+encodeURIComponent(project.address)],
     ]),

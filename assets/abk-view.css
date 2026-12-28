@@ -1,0 +1,129 @@
+.upcoming-page[data-kind="abk"] .future-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  padding-inline: max((100% - 1680px) / 2, 6vw);
+}
+.upcoming-page[data-kind="abk"] .future-hero > .wrap {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline-end: min(4vw,70px);
+}
+.upcoming-page[data-kind="abk"] .future-copy {width: 100%}
+.upcoming-page[data-kind="abk"] .future-art {
+  inset: auto;
+  position: relative;
+  z-index: 0;
+  height:auto;
+  padding: 24px 0;
+  animation:none;
+}
+.abkv {
+  display:grid;
+  color: #154f49;
+  gap: 8px;
+  container-type: inline-size;
+}
+.abkv-caption {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:4px 10px;
+}
+.abkv-caption span {font-size:14px; font-weight:800; display:inline-flex; align-items:center; gap:7px}
+.abkv-caption small {font-size:13px; color:#2c615c; font-weight:650}
+.abkv-stage {
+  position:relative;
+  overflow:hidden;
+  border-radius: 20px;
+}
+.abkv canvas {
+  width:100%;
+  display:block;
+  height:clamp(290px,25vw,500px);
+  cursor:grab;
+  touch-action:pan-y pinch-zoom;
+}
+.abkv canvas:active {cursor:grabbing}
+.abkv-tools {
+  display:flex;
+  position:absolute;
+  bottom:0;
+  right:0;
+  overflow:hidden;
+  border-radius:24px;
+  background:#fffffff2;
+  margin:3px;
+}
+.abkv button {
+  width:auto;
+  height:44px;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  color:#12483f;
+  font-size:14px;
+  font-weight:760;
+  gap:5px;
+  border-radius:24px;
+  padding-inline:13px;
+  background:transparent;
+}
+.abkv-tools button {width:44px; padding:0}
+.abkv button:disabled {opacity:.39; cursor:default}
+.abkv button:focus-visible,.abkv canvas:focus-visible {outline:3px solid #076350; outline-offset:-4px}
+.abkv-switch {
+  display:flex;
+  gap:3px;
+  justify-content:center;
+  align-items:center;
+  background:#e6faf3b0;
+  padding:4px;
+  border-radius:32px;
+}
+.abkv-switch button {flex:1 1 auto}
+.abkv button:not(:disabled):hover {background:#caeee0}
+.abkv button[aria-pressed="true"] {background:white; box-shadow:0 2px 8px #093c3022}
+.abkv button.abkv-play {background:#114b47; color:white}
+.abkv button.abkv-play:hover {background:#0d6156}
+.abkv .abkv-play:focus-visible {outline-color:white}
+@media(max-width:850px) {
+  .upcoming-page[data-kind="abk"] .future-hero {display:block; padding-inline:5vw}
+  .upcoming-page[data-kind="abk"] .future-hero > .wrap {padding:30px 0 0}
+  .upcoming-page[data-kind="abk"] .future-art {padding:0 0 23px}
+  .abkv canvas {height:clamp(246px,65vw,360px)}
+}
+@container (max-width:525px){
+  .abkv-switch button {font-size:13px; padding-inline:6px}
+}
+@container (max-width:410px){
+  .abkv-switch button {font-size:12px; padding-inline:3px}
+  .abkv-play span {display:none}
+  .abkv button.abkv-play {flex:0 0 44px}
+  .abkv-caption span {font-size:13px}
+  .abkv-caption small {font-size:11px}
+}
+@container (max-width:329px){
+  .abkv-switch {gap:0}
+  .abkv-switch button {font-size:11px; padding-inline:2px}
+  .abkv-caption {justify-content:center}
+}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion="off"]) .abkv-switch[data-touring="true"] button[aria-pressed="true"] {
+    position:relative;
+    overflow:hidden;
+  }
+  html:not([data-motion="off"]) .abkv-switch[data-touring="true"] button[aria-pressed="true"]::before {
+    content:"";
+    position:absolute;
+    inset:auto 14% 3px;
+    height:3px;
+    border-radius:2px;
+    background:#1e9172;
+    transform-origin:0 0;
+    animation:abkv-progress 4s linear both;
+  }
+}
+@keyframes abkv-progress {from {transform:scaleX(0)} to {transform:scaleX(1)}}

@@ -87,7 +87,7 @@ export async function renderProposal({
   function titlePage() {
     label("АРЕНДА В ТЦ «ГЛОБУС»    /    ЗАВОДСКАЯ",left,102,10.5);
     link("Фото на Яндекс Картах",routes.gallery,right-145,102,10.5);
-    coverTitle("Помещение с витриной",left,159,width,44);
+    coverTitle("Аренда на Заводской",left,159,width,44);
     link(property.address,property.mapUrl,left,189,15);
     if(cover) {
       const [cw,ch]=cover.fit(width,260);
@@ -115,11 +115,12 @@ export async function renderProposal({
       label("3D-визуализация",right,477,10,ink,false,"right");
     }
     label("Зона 1 · По пути в «Монетку»",left,550,23);
+    link("Схема входа",site+"#spaces/free",right-100,548,11);
     copy(property.vacancy.description,left,577,width,13,ink,19);
     box(left,612,width,50,cream);
     label("Зона 2",left+13,642,13);
     copy("Справа от «Монетки» на плане. До просмотра уточните, свободно ли помещение и где вход.",left+84,634,width-102,11.5,ink,15);
-    hit(left,612,width,50,kit.zones[1].email);
+    hit(left,612,width,50,site+"#spaces/east");
     box(left,676,width,108,ink);
     label("По вопросам аренды",left+16,703,11,gold);
     label(property.phone,left+16,735,20,white);
@@ -187,11 +188,12 @@ export async function renderProposal({
     kit.zones.forEach(({title,description,action,email},index)=>{
       const x=left+index*(panel+10);
       box(x,318,panel,120,index?warm:cream);
-      label(title,x+12,341,13);
+      link(title,site+(index?"#spaces/east":"#spaces/free"),x+12,341,12.4);
       copy(description,x+12,363,panel-24,10.5,muted,13.5);
       link(action,email,x+12,424,10.6);
     });
     label("Что проверить на месте",left,468,17);
+    link("Заполнить лист вопросов",site+"Globus-brief-globus.pdf",right-162,467,10.4);
     visit.checklist.forEach(([name,detail],index)=>{
       const y=482+index*42;
       line(left,y,width);

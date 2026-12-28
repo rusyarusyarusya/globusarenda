@@ -1,17 +1,12 @@
+import {createLook} from "./look.js";
 import { createStories } from "./object-stories.js";
 import { projects } from "./projects.js";
 import { publicLink } from "./public-link.js";
 import { createAttachments } from "./proposal-photos.js";
 import { photos, published, illustrations, yandexPhotos, yandexWidget } from "./media.js";
 
-const zones = [
-  ["shop32", "Торговый зал", "32,47", "В центре торговой линии, между двумя другими залами.", "M687 326H819V452H687Z"],
-  ["shop35", "Торговый зал", "35,10", "В глубине холла, в конце торговой линии.", "M687 194H819V326H687Z"],
-  ["shop71", "Торговый зал", "71,10", "Первый зал слева от входа в холл. На плане здесь предусмотрена аптека.", "M555 452H819V590H555Z"],
-  ["islands", "Островная торговля", "44,38", "Общая площадь зоны вдоль холла. Размер отдельного острова обсуждается.", "M875 280H951V590H875Z"],
-  ["market", "Сетевой магазин", "429,30", "Большой зал справа от главного входа. Площадь указана без подсобных помещений.", "M951 326H1347V854H951Z"],
-  ["cafe", "Кафе", "527,62", "Зал с витринами вдоль Набережной. Площадь указана без подсобных помещений.", "M93 854L390 260H555V590H819V854Z"],
-].map(([id, name, area, description, path]) => ({id, name, area, description, path}));
+import {zones,briefFile} from "./choices.js";
+import {createChooser} from "./choose.js";
 
 const cameras = [["front", "Фасад"], ["side", "Сбоку"], ["rear", "Разгрузка"], ["night", "Вечер"]];
 const symbols = {
@@ -33,6 +28,7 @@ const base = "#project-naberezhnaya";
 const zoneTitle = zone => zone.name + " · " + zone.area + " м²";
 
 export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) {
+  const {Brief}=createChooser({React,asset,saveFile});
   const {Attachments,Worksheet}=createAttachments({React,asset});
   const {createElement: h, useState, useRef, useEffect, Fragment} = React;
   const icon = name => h("svg", {width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true}, h("path",{d:symbols[name]}));
@@ -127,6 +123,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
         external(property.mapUrl,"Открыть карточку в Яндекс Картах"))));
   }
 
+  const Look=createLook({React,asset,button,Modal});
   function Gallery({id, property, contacts=property}) {
     const isMain = id === "globus";
     const real = published[id] ?? [];
@@ -138,51 +135,55 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const [tab, choose] = useState(0);
     const [current, set] = useState(null);
     const [all, expand] = useState(false);
-    const start = useRef(null);
+    const [startShow,autoplay]=useState(false);
     if (!tabs.length) return null;
     const [mode, , slides] = tabs[tab];
     const shown = all ? slides : slides.slice(0,5);
     const move = step => set(index => (index + slides.length + step) % slides.length);
-    const img = (slide, large=false) => h("img",{src:asset(slide[0]),loading:large?"eager":"lazy",alt:large?slide[1]:"",decoding:"async", draggable:false});
+    const img = slide => h("img",{src:asset(slide[0]),loading:"lazy",alt:"",decoding:"async", draggable:false});
     const label = mode==="photos" ? id==="autoservice"?"Кадр":"Фотография" : "Визуализация";
     const active = slides[current];
     return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
-        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Внутри автосервиса":property.name),
+        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Внутри автосервиса":id==="abk"?"Пример офиса":id==="magnum-1"?"Залы и входы":property.name),
         (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts})),
       isMain && !real.length && h(Sources,{property}),
       h("div",{className:"gl-gallery-head"},
         tabs.length>1 ? h("div",{className:"gl-switch",role:"group","aria-label":"Материалы объекта"},
           tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>{choose(i);expand(false);}},t[1]+" · "+t[2].length))) :
-          h("h3",null,mode==="photos"?id==="autoservice"?"Кадры из видео · "+slides.length:"Фотографии объекта":isMain?"3D-виды торгового центра":"Виды по проекту"),
-        mode==="renders" && !isMain && h("p",{className:"gl-lead"},"Архитектурные визуализации. Вид здания после открытия может отличаться."),
+          h("h3",null,mode==="photos"?id==="autoservice"?"Кадры из видео · "+slides.length:"Фотографии объекта":isMain?"3D-виды торгового центра":id==="abk"?"Три зоны офиса":id==="magnum-1"?"Два ракурса":"Виды по проекту"),
+        mode==="renders" && !isMain && h("p",{className:"gl-lead"},id==="abk"?"Вариант для обсуждения. Планировка АБК пока не утверждена.":id==="magnum-1"?"3D-эскиз без масштаба. Площади предварительные.":"Архитектурные визуализации. Вид здания после открытия может отличаться."),
         mode==="renders" && isMain && h("p",{className:"gl-lead"},"Выберите ракурс, чтобы рассмотреть его крупнее.")),
+      slides.length>1 && h("button",{type:"button",className:"look-open",onClick:()=>{autoplay(true);set(0)}},
+        h("svg",{width:14,height:14,viewBox:"0 0 14 14",fill:"currentColor","aria-hidden":true},h("path",{d:"M2 1v12l10-6Z"})),"Смотреть все · "+slides.length),
       h("div",{className:"gl-tiles","data-mode":mode,"data-count":Math.min(5,shown.length)},
-        shown.map((slide,i)=>h("button",{"data-image":slide[0],key:slide[0],onClick:()=>set(i),"aria-label":"Увеличить · "+slide[1]},
+        shown.map((slide,i)=>h("button",{"data-image":slide[0],key:slide[0],onClick:()=>{autoplay(false);set(i)},"aria-label":"Увеличить · "+slide[1]},
           img(slide),h("span",null,slide[1],icon("expand"))))),
       slides.length>5 && h("button",{className:"gl-more","aria-expanded":all,onClick:()=>expand(!all)},all ? "Свернуть галерею" : "Показать все кадры · "+slides.length,icon(all?"minus":"plus")),
       isMain && real.length>0 && h(Sources,{property}),
-      active && h(Modal,{title:label+" "+(current+1)+" из "+slides.length,dismiss:()=>set(null),
-        keys:e=>{if (e.key==="ArrowLeft") move(-1);if (e.key==="ArrowRight") move(1);if (e.key==="Home") set(0);if (e.key==="End") set(slides.length-1);}},
-        h("figure",{className:"gl-large","data-image":active[0],onTouchStart:e=>start.current=e.touches[0],
-          onTouchEnd:e=>{
-            if (!start.current) return;
-            const dx=e.changedTouches[0].clientX-start.current.clientX;
-            const dy=e.changedTouches[0].clientY-start.current.clientY;
-            if(Math.abs(dx)>52 && Math.abs(dx)>Math.abs(dy)) move(dx<0?1:-1);
-            start.current=null;
-          }},
-          img(active,true),
-          h("figcaption",null,
-            slides.length>1 && button("left","Предыдущий кадр",()=>move(-1)),
-            h("div",{"aria-live":"polite"},h("strong",null,active[1]),h("span",null,active[2])),
-            slides.length>1 && button("right","Следующий кадр",()=>move(1))))));
+      active && h(Look,{slides,index:current,set,move,label,startShow}));
   }
 
   function Model({expanded, enlarge, view, setView}) {
     const canvas = useRef(null), controller=useRef(null);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
+    const [step,tour]=useState(null);
+    const captions=["Главный вход ведёт в холл. Кафе слева, магазин справа.","Сбоку видны угловые витрины и отдельный вход.","Под навесом во дворе предусмотрена разгрузка.","Так может выглядеть вечерняя подсветка фасада."];
+    useEffect(()=>{
+      if(step===null)return;
+      const stop=()=>tour(null);
+      const next=setTimeout(()=>{
+        if(step===3){stop();return;}
+        setView(cameras[step+1][0]);
+        tour(step+1);
+      },4700);
+      const pause=()=>{if(document.hidden)stop()};
+      const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stop()});
+      if(canvas.current)observer.observe(canvas.current);
+      document.addEventListener("visibilitychange",pause);
+      return ()=>{clearTimeout(next);observer.disconnect();document.removeEventListener("visibilitychange",pause)};
+    },[step]);
     useEffect(()=>{
       let disposed=false;
       import("./river-model.js").then(({mountRiver})=>{
@@ -195,11 +196,12 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     },[]);
     useEffect(()=>controller.current?.setView(view),[view]);
     const switchView = id => {
+      tour(null);
       if(view===id) controller.current?.setView(id);
       else setView(id);
     };
-    const zoom = n=>controller.current?.zoom(n);
-    const reset = ()=>{controller.current?.reset(); setView("front");};
+    const zoom=n=>{tour(null);controller.current?.zoom(n)};
+    const reset = ()=>{tour(null);controller.current?.reset(); setView("front");};
     const onKeys = e=>{
       const jump = step=>switchView(cameras[(cameras.findIndex(([k])=>k===view)+step+cameras.length)%cameras.length][0]);
       if(e.key==="ArrowLeft") jump(-1);
@@ -214,16 +216,18 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     return h("div",{className:"gl-model","data-view":view},
       h("div",{className:"gl-switch",role:"group","aria-label":"Ракурс модели"},
         cameras.map(([id,title])=>h("button",{key:id,onClick:()=>switchView(id),"aria-pressed":id===view},title))),
-      h("canvas",{ref:canvas,tabIndex:0,role:"img",onKeyDown:onKeys,
+      h("canvas",{ref:canvas,tabIndex:0,role:"img",onPointerDown:()=>tour(null),onKeyDown:onKeys,
         "aria-label":"3D-модель по проекту. Для смены ракурса используйте стрелки влево и вправо, для масштаба плюс и минус. Home возвращает фасад."}),
       loading && h("span",{className:"gl-wait",role:"status"},"Загружаем модель…"),
       h("div",{className:"gl-tools"},
-        h("span",null,icon("rotate"),"3D по проекту"),
+        h("button",{className:"river-tour",type:"button",disabled:loading,"aria-pressed":step!==null,
+          onClick:()=>{if(step!==null){tour(null);return;} switchView("front");tour(0);}},icon("rotate"),step===null?"3D-тур":"Стоп · "+(step+1)+"/4"),
+        step!==null&&h("p",{className:"river-narration","aria-live":"polite"},captions[step]),
         h("div",null,
           button("minus","Отдалить модель",()=>zoom(1/1.18)),
           button("plus","Приблизить модель",()=>zoom(1.18)),
           button("reset","Вернуть исходный вид",reset),
-          !expanded && button("expand","Развернуть модель",enlarge))));
+          !expanded && button("expand","Развернуть модель",()=>{tour(null);enlarge()}))));
   }
 
   function Plan({expanded, enlarge, selected, select}) {
@@ -296,6 +300,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
             [basename+".pptx"]:await bytes(slides()),
             "Контакты по аренде.vcf":new TextEncoder().encode(vcard({...property, ...project}).replace(/\r?\n/g,"\r\n")),
             "План первого этажа.pdf":await bytes(fetch(asset("Globus-26A.pdf"))),
+            "Вопросы к проекту.pdf":await bytes(fetch(asset(briefFile(project.id)))),
             "Рабочий лист переговоров.docx":await bytes(fetch(asset("Globus-negotiation.docx"))),
           };
           saveFile(new Blob([zip(files,{level:1})],{type:"application/zip"}),basename+".zip");
@@ -312,7 +317,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     return h("div",{className:"gl-formats",id:"project-naberezhnaya/proposal"},
       h("strong",null,zone ? "КП по выбранной зоне" : "Бланк коммерческого предложения"),
       h("div",null,fileButton("pdf","PDF"),fileButton("word","Word"),fileButton("slides","PowerPoint"),fileButton("zip","Комплект ZIP")),
-      h("small",{role:"status"}, disabled && state==="zip" ? "Собираем шесть файлов в один архив…" : "В ZIP входят три формата КП, план, лист переговоров и контакты для телефона."),
+      h("small",{role:"status"}, disabled && state==="zip" ? "Собираем семь файлов в один архив…" : "В ZIP входят три формата КП, план, вопросы к проекту, лист переговоров и контакты для телефона."),
       state==="error"&&h("span",{role:"alert"},"Не удалось собрать документы. Повторите попытку или напишите нам."),
       state==="ready"&&h("span",{role:"status"},"Файл подготовлен для скачивания."));
   }
@@ -395,7 +400,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
               h("button",{className:"gl-inline gl-share",onClick:shareZone,"aria-live":"polite"},linkMessage||"Скопировать ссылку",icon("copy")),
               h(ShareButton,{key:zone.id,id:project.id,zone,contacts:property})),
             h(ProposalFiles,{zone,property,project,key:zone?.id || "blank"}))),
-        h(Attachments,{id:project.id}),h(Worksheet)),
+        h(Brief,{id:project.id}),h(Attachments,{id:project.id}),h(Worksheet)),
       h(Gallery,{id:project.id,property:project,contacts:property}),
       h("section",{className:"wrap gl-about project-about",id:"project-naberezhnaya/about",tabIndex:-1,"aria-labelledby":"about-title"},
         h("div",{className:"about-heading"},
@@ -423,6 +428,13 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
           h(Model,{...modelProps,expanded:true})));
   }
 
-  const ProjectStory=createStories({React,asset,Gallery,Cards,Inquiry,Modal,ShareButton,icon});
-  return {RiverPage,ProjectStory,Gallery,Attachments,Worksheet};
+  function AbkFiles({project,property}){
+    return h("section",{className:"wrap sv-files abk-files",id:"project-abk/proposal"},
+      h("div",null,h("h2",null,"Ваши требования к АБК"),h("p",null,"Запишите, сколько нужно рабочих мест и как вы планируете принимать посетителей. Площади и сроки пока не утверждены.")),
+      h("div",{className:"sv-file-actions"},h(Brief,{id:project.id}),
+        h("a",{href:asset("Globus-abk.pptx"),download:"Глобус-АБК.pptx"},"Презентация",icon("download")),
+        h(ShareButton,{id:project.id,contacts:property})));
+  }
+  const ProjectStory=createStories({React,asset,Brief,Gallery,Cards,Inquiry,Modal,ShareButton,icon});
+  return {RiverPage,ProjectStory,AbkFiles,Gallery,Attachments,Worksheet};
 }

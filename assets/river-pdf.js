@@ -3,6 +3,7 @@
 import { jsPDF } from "./jspdf.es.min-B3wgwqTW.js";
 import QRCode from "./browser-Mfnuq5tu.js";
 
+import { discussion,briefUrl } from "./river-word.js";
 import { publicLink } from "./public-link.js";
 const ink = "#073F57", teal = "#006973", slate = "#325968", mist = "#EDF8FA";
 const white = "#FFFFFF", aqua = "#AFEAF0", rule = "#CAECEF", coral = "#B83721";
@@ -98,7 +99,8 @@ export async function buildPdf({zone, project, property, asset, photos = []}) {
     else albums.push([item]);
   }
   const total=2+albums.length;
-  const label = zone ? zone.name+" · "+zone.area+" м²" : "Площади по запросу";
+  const {title,tip,label:selection}=discussion(zone);
+  const label=selection || "Площади по запросу";
   pdf.setProperties({title:project.name+" · "+label,subject:"Коммерческое предложение по аренде",author:"Глобус"});
   pdf.setLanguage("ru-RU");
 
@@ -153,7 +155,7 @@ export async function buildPdf({zone, project, property, asset, photos = []}) {
     link(property.email,"mailto:"+property.email,left+142,782,11.8,white);
     line("ВКонтакте",left,809,10,aqua,true);
     link(property.vk.replace(/^https?:\/\//,""),property.vk,left+68,809,10,white,false);
-    line(zone ? "На плане" : "Страница",right-98,778,10,aqua,true,"right");
+    line(zone ? (zone.id==="islands"?"Вся зона":"На плане") : "Страница",right-98,778,10,aqua,true,"right");
     line(zone ? zone.area+" м²" : "проекта",right-98,792,10,aqua,true,"right");
     pdf.addImage(qr,"PNG",right-86,739,86,86,"qr","FAST");
     pdf.link(right-158,739,158,86,{url:pageUrl});
@@ -178,9 +180,14 @@ export async function buildPdf({zone, project, property, asset, photos = []}) {
   line(zone?"ВЫБРАННАЯ ЗОНА ПО ПРОЕКТУ":"ПРЕДЛОЖЕНИЕ ПО АРЕНДЕ",left,455,9.5,teal,true);
   line(zone ? label : "Какое помещение вы ищете?",left,485,23,ink,true);
   paragraph(zone?.description || "По проекту в торговом центре предусмотрены кафе, сетевой магазин, три торговых зала и зона островной торговли.",left,509,inner,11.7,slate);
-  box(left,551,inner,113,mist,10);
-  line("Что обсудим до открытия",left+16,578,15,ink,true);
-  paragraph("Расскажите о вашем бизнесе, оборудовании и желаемом сроке аренды. Назовите свой бюджет или запросите ставку. Обсудим состав платежей и подготовку помещения к открытию.",left+16,599,inner-32,11.3,slate);
+  box(left,547,inner,117,mist,10);
+  box(left+16,562,4,17,teal,2);
+  line(title,left+29,575,15,ink,true);
+  paragraph(tip,left+16,597,inner-32,11.3,slate);
+  box(left+15,626,203,27,teal,6);
+  line("Лист для обсуждения · PDF",left+116.5,643,11,white,true,"center");
+  pdf.link(left+15,626,203,27,{url:briefUrl});
+  link(zone?"Показать на плане":"Сравнить помещения",zone?pageUrl:pageUrl+"/plan",left+243,643,11);
   footer();
 
   pdf.addPage();
@@ -193,6 +200,7 @@ export async function buildPdf({zone, project, property, asset, photos = []}) {
     line("Схема расположения помещений по проекту",left,142,11.5,teal,true);
   }
   pdf.addImage(plan,"PNG",left,161,inner,inner/1.44,"plan","FAST");
+  pdf.link(left,161,inner,inner/1.44,{url:zone?pageUrl:pageUrl+"/plan"});
   line("Вход и подъезд",left,557,15,ink,true);
   paragraph("Вход с Набережной ведёт в холл. Слева по проекту кафе, справа — зал магазина. Во дворе предусмотрен навес для разгрузки.",left,579,inner,11.3,slate);
   paragraph("На плане участка обозначены две парковки на 20 и 7 машин. На Набережной отмечена остановка общественного транспорта.",left,617,inner,11.3,slate);

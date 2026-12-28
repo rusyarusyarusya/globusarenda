@@ -1,4 +1,5 @@
 import { pptx } from "./slides-CrAfH_Vq.js";
+import { discussion,briefUrl } from "./river-word.js";
 import { publicLink } from "./public-link.js";
 import QRCode from "./browser-Mfnuq5tu.js";
 
@@ -76,6 +77,7 @@ async function addPhotos(photos, asset, media, create) {
 }
 
 export async function buildSlides({zone,project,property,asset,photos = []}) {
+  const {title:focus,tip,label}=discussion(zone);
   const site = publicLink(project.id);
   const url = publicLink(project.id,zone);
   const plan = await floorPlan(asset,zone);
@@ -105,11 +107,11 @@ export async function buildSlides({zone,project,property,asset,photos = []}) {
   cover.text(project.about || project.address,41,143,840,34,20,body);
   cover.image("front.png","3D по проекту. Главный фасад",283,117,677,406.2,url);
   cover.box(40,233,5,73,teal);
-  cover.text(zone?.name || "Аренда помещений",58,230,260,32,19,head);
+  cover.text(zone?.id==="islands" ? "Вся зона островов" : zone?.name || "Аренда помещений",58,230,260,32,19,head);
   cover.text(zone ? zone.area+" м²" : "Первый этаж",57,261,256,48,31,head);
   cover.text(zone?.description || "Откройте план, чтобы сравнить залы и выбрать место для вашего бизнеса.",40,315,243,104,16,body);
   cover.box(40,436,234,40,teal);
-  cover.text("Открыть план на сайте",40,436,234,40,16,{...light,align:"ctr",url});
+  cover.text("Открыть план на сайте",40,436,234,40,16,{...light,align:"ctr",url:zone?url:url+"/plan"});
   cover.text("3D по проекту",634,449,287,28,13,{color:teal,align:"r"});
 
   const routes = create("Входы и подъезд к зданию",navy);
@@ -133,17 +135,19 @@ export async function buildSlides({zone,project,property,asset,photos = []}) {
     const active = id===zone?.id, y = 153+i*41;
     const style = {color:active ? white : navy,bold:active,url:publicLink(project.id,{id})};
     map.box(608,y,313,38,active ? coral : mist);
-    map.text(name,619,y,192,38,14.5,style);
+    map.text(id==="islands"?"Вся зона островов":name,619,y,192,38,14.5,style);
     map.text(area,806,y,104,38,14.5,{...style,bold:true,align:"r"});
   });
-  map.text("Нажмите на название зоны, чтобы открыть её на сайте. Доступность и точные границы уточняйте у отдела аренды.",608,402,313,79,14,{color:teal});
+  map.text("Нажмите на зону, чтобы открыть её на сайте. Для островов указана общая площадь. Размер одной точки обсудим отдельно.",608,402,313,79,14,{color:teal});
 
   await addPhotos(photos,asset,media,create);
-  const terms = create("Что обсудить перед арендой");
-  terms.text("Заполните правую колонку в PowerPoint и отправьте нам свои пожелания.",39,109,875,36,18,body);
+  const terms = create(focus);
+  terms.box(39,109,882,49,mist);
+  terms.box(39,109,5,49,teal);
+  terms.text(tip,56,109,850,49,16,body);
   const rows = [
     ["Параметр","Что указать","Ваши пожелания"],
-    ["Помещение","Расположение и площадь",zone ? zone.name+" · "+zone.area+" м²" : ""],
+    ["Помещение",zone?.id==="islands"?"Укажите площадь одного острова":"Расположение и площадь",zone?.id==="islands"?"Остров · ______ м²":label],
     ["Формат бизнеса","Вид деятельности и режим работы",""],
     ["Инженерные условия","Мощность, вода, вентиляция",""],
     ["Сроки","Начало аренды, срок и время на ремонт",""],
@@ -152,13 +156,15 @@ export async function buildSlides({zone,project,property,asset,photos = []}) {
   terms.table("Лист пожеланий",39,165,[188,354,340],[38,52,52,52,52,52],rows.map((row,i)=>row.map((value,j)=>({
     value,bold:!i||!j,color:i ? navy : white,size:15,background:i ? j===2 ? "D4F5F6" : mist : navy
   }))));
-  terms.text("Площади указаны по проекту. Условия аренды согласуем индивидуально.",39,462,881,28,13,{color:teal});
+  terms.text("Заполните правую колонку. Условия аренды согласуем индивидуально.",39,465,590,25,13,{color:teal});
+  terms.box(679,464,242,27,teal);
+  terms.text("Лист для обсуждения · PDF",679,464,242,27,14,{...light,align:"ctr",url:briefUrl});
 
   const contact = create("Обсудим аренду?",navy);
-  const selection = zone ? zone.name+" · "+zone.area+" м²" : "Подбор помещения";
+  const selection = label || "Подбор помещения";
   const subject = encodeURIComponent(project.name+" — "+selection);
   contact.text(selection,39,125,563,42,23,{color:sky,bold:true});
-  contact.text("Расскажите, что планируете открыть и какая площадь вам нужна. Обсудим варианты и условия аренды до открытия центра.",39,174,506,86,18,{color:white});
+  contact.text("Пришлите заполненную таблицу или позвоните нам. Уточним доступность места и обсудим бюджет, сроки и подготовку помещения.",39,174,520,86,18,{color:white});
   const channels = [
     ["Телефон",property.phone,"tel:"+property.phone.replace(/[^+0-9]/g,"")],
     ["Почта",property.email,"mailto:"+property.email+"?subject="+subject],

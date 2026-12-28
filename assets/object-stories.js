@@ -9,7 +9,7 @@ const chapters=[
 ];
 const pad=n=>String(Math.floor(n)).padStart(2,"0");
 
-export function createStories({React, asset, Gallery, Cards, Inquiry, Modal, ShareButton, icon}) {
+export function createStories({React, asset, Brief, Gallery, Cards, Inquiry, Modal, ShareButton, icon}) {
   const {createElement:h,useState,useRef}=React;
   const Magnum=createMagnum({React,asset});
   const Frame=createFrame({React,icon});
@@ -61,12 +61,25 @@ export function createStories({React, asset, Gallery, Cards, Inquiry, Modal, Sha
   }
 
   function ServiceViews(){
-    const [mode,show]=useState("film");
+    const modeFromHash=()=>location.hash==="#project-autoservice/garage"?"garage":"film";
+    const [mode,show]=useState(modeFromHash);
+    const media=useRef(null);
+    React.useEffect(()=>{
+      const sync=()=>{
+        if(["#project-autoservice/garage","#project-autoservice/video"].includes(location.hash)){
+          show(modeFromHash());
+          requestAnimationFrame(()=>media.current?.scrollIntoView({block:"center",behavior:"instant"}));
+        }
+      };
+      sync();
+      window.addEventListener("hashchange",sync);
+      return ()=>window.removeEventListener("hashchange",sync);
+    },[]);
     const [active,open]=useState(false);
-    return h("div",{className:"sv-media"},
+    return h("div",{className:"sv-media",ref:media},
       h("div",{className:"sv-switch",role:"group","aria-label":"Виды объекта"},
         [["film","Автосервис · Видео"],["garage","Гаражи · 3D"]].map(([id,name])=>
-          h("button",{type:"button",key:id,"aria-pressed":mode===id,onClick:()=>show(id)},name))),
+          h("button",{type:"button",key:id,"aria-pressed":mode===id,onClick:()=>{show(id);if(location.hash.match(/\/(video|garage)$/))history.replaceState(history.state,"","#project-autoservice/"+(id==="film"?"video":"garage"));}},name))),
       mode==="film" ?
         h("button",{className:"sv-poster",type:"button",onClick:()=>open(true),"aria-label":"Смотреть видео автосервиса · 30 секунд","aria-haspopup":"dialog"},
           ["service-01","service-03","service-05"].map(name=>h("img",{src:asset(name+".webp"),key:name,alt:"",draggable:false})),
@@ -81,7 +94,7 @@ export function createStories({React, asset, Gallery, Cards, Inquiry, Modal, Sha
       h("div",{className:"sv-file-actions"},
         [["pdf","КП в PDF"],["pptx","PowerPoint"]].map(([ext,name])=>h("a",{key:ext,href:asset("Globus-"+project.id+"."+ext),
           download:"Глобус-"+(auto?"автосервис":"Магнум-1")+"."+ext},name,icon("download"))),
-        h(ShareButton,{id:project.id,contacts:property,zone})));
+        h(Brief,{id:project.id}),h(ShareButton,{id:project.id,contacts:property,zone})));
   }
 
   function ProjectStory({project, property, About, aboutOpen}){
@@ -110,13 +123,13 @@ export function createStories({React, asset, Gallery, Cards, Inquiry, Modal, Sha
             h("p",null,project.intro),
             h("div",{className:"future-actions"},
               h("a",{className:"btn primary",href:base+"/contacts"},"Связаться",icon("send")),
-              h("a",{className:"sv-jump",href:base+(auto?"/gallery":"/plan")},icon(auto?"camera":"grid"),auto?"Кадры из видео":"Выбрать на плане")),
+              h("a",{className:"sv-jump",href:base+(auto?"/gallery":"/plan")},icon(auto?"camera":"grid"),auto?"Кадры из видео":"План и 3D-тур")),
             h("div",{className:"sv-quick"},
               h("a",{href:base+"/proposal"},icon("download"),"КП и презентация"),
               h("a",{href:base+"/about"},"О проекте",icon("right")))),
           auto?h(ServiceViews):h("a",{href:base+"/plan",className:"sv-illustration","aria-label":"Открыть план Магнума 1"},
-            h("img",{src:asset(project.art),alt:"Иллюстрация проекта «Магнум 1»"}),
-            h("span",null,"80 м²",h("b",null,"·"),"30 м²",icon("right"))))),
+            h("img",{src:asset(project.art),alt:"План двух помещений «Магнума 1» в объёме"}),
+            h("span",null,"Эскиз",h("b",null,"·"),"Выбрать зал",icon("right"))))),
       aboutOpen&&h(About,{project}),
       !auto&&h(Magnum,{selected:zone,onSelect:select}),
       h(Handouts,{project,auto,property,zone}),

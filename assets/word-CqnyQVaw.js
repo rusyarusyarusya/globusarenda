@@ -75,7 +75,7 @@ async function mw(property, answers) {
   const visitors = property.audience;
   const plan = center(wordLocationPlan(property));
   const pages = [
-    ...publicPage(1,"Помещение по пути в «Монетку»",address),
+    ...publicPage(1,"Аренда на Заводской",address),
     cw([3570,Y-3570],[
       $(3570,[
         Q(ow("Зона 1   /   Аренда",J),9),
@@ -135,11 +135,11 @@ async function mw(property, answers) {
     ]),
     aw(10),
     cw([fw,fw],kit.zones.map(({title,description,action,email},index)=>
-      $(fw,[Q(X(title,12,true),5),Q(X(description,10),5),
+      $(fw,[Q(Z(site+(index?"#spaces/east":"#spaces/free"),title,12,J,true),5),Q(X(description,10),5),
         Q(Z(email,action,10,J,true))],index?paper:light,9,12))),
     aw(9),
     ...(property.loadingNote?[Q(X(property.loadingNote,10,false,tw),8)]:[]),
-    Q(X("Что проверить на месте",15,true),8),
+    Q(Z(site+"Globus-brief-globus.pdf","Что проверить на месте   /   Лист вопросов в PDF",13,J,true),8),
     cw([3390,Y-3390],...visit.checklist.map(([title,description],index)=>[
       $(3390,[Q(X("☐   "+title,11,true))],index%2?paper:light,10,11),
       $(Y-3390,[Q(X(description,10.5))],index%2?"F9F9F6":"FFFCF2",10,12)

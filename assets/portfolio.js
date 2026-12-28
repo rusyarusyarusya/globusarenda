@@ -1,6 +1,8 @@
 import { projects, stages } from "./projects.js";
 
-export function createPortfolio({ createElement: h, Art, asset, Arrow, icons }) {
+import {createChooser} from "./choose.js";
+export function createPortfolio({ React,saveFile,createElement: h, Art, asset, Arrow, icons }) {
+  const {Chooser}=createChooser({React,asset,saveFile});
   const items = projects.map(project => ({
     ...project,
     ...stages[project.stage],
@@ -20,7 +22,7 @@ export function createPortfolio({ createElement: h, Art, asset, Arrow, icons }) 
     });
   }
 
-  function Tabs({ active }) {
+  function Tabs({ active, contacts }) {
     return h("div", { className: "project-strip" },
       h("nav", { className: "wrap project-tabs", "aria-label": "Объекты недвижимости" },
         items.map(item => {
@@ -39,6 +41,7 @@ export function createPortfolio({ createElement: h, Art, asset, Arrow, icons }) 
           h("span", { className: "project-short" }, item.tab),
           item.stage !== "open" && h("small", null, item.badge));
         }),
+        h(Chooser,{contacts}),
       ),
     );
   }
@@ -53,9 +56,9 @@ export function createPortfolio({ createElement: h, Art, asset, Arrow, icons }) 
     },
     h("div", { className: "project-thumb" }, h(Artwork, { project: item, thumbnail: true })),
     h("div", null,
-      h("span", null, item.stage === "planned" ? item.status : item.label + " · " + item.badge),
+      h("span", null, item.stage === "open" ? "Торговый центр · Открыт" : item.stage === "planned" ? "Эскиз · В планах" : item.kind==="auto"?"Видео и 3D · Подготовка":item.kind==="magnum"?"Два помещения · По эскизу":"Шесть зон · По проекту"),
       h("h3", null, item.name),
-      h("strong", null, current ? "Посмотреть помещение " : "О проекте ", h(Arrow, { "aria-hidden": true })),
+      h("strong", null, current ? "Посмотреть помещения " : "О проекте ", h(Arrow, { "aria-hidden": true })),
     ));
   }
 

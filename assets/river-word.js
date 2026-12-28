@@ -1,4 +1,6 @@
 // WordprocessingML: two editable A4 sheets. Photographs are optional and always separate from the plan.
+import { publicLink } from "./public-link.js";
+
 const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const packages = "http://schemas.openxmlformats.org/package/2006/relationships";
@@ -149,7 +151,8 @@ function sheets(zone, project, property, images) {
       paragraph(zone?.description || "Главный вход со стороны Набережной ведёт в холл. Слева расположено кафе, справа — большой торговый зал.",11,slate)]]],220),
     paragraph("Расположение",15,ink,true,{before:15,after:4}),
     paragraph(project.address,11,slate,false,{after:5}),
-    paragraph("Открыть адрес на Яндекс Картах",11,teal,true,{link:"map",after:18}),
+    paragraph("Открыть адрес на Яндекс Картах",11,teal,true,{link:"map",after:4}),
+    paragraph(zone ? "Показать выбранную зону на плане" : "Посмотреть проект на сайте",11,teal,true,{link:"site",after:10}),
     contacts,
     paragraph("План отражает проектное решение. Фактические границы и площади уточняются перед заключением договора. Наличие зоны на схеме не гарантирует её доступность.",9,slate,false,{before:10}),
     ...images.map(({id,title,caption,width,height},index)=>
@@ -192,6 +195,7 @@ export async function buildProposal({zone, property, project, asset, photos=[]})
       ["phone","tel:"+property.phone.replace(/[^+0-9]/g,"")],
       ["mail","mailto:"+property.email],
       ["vk",property.vk],
+      ["site",publicLink(project.id,zone)],
       ["map",project.mapUrl || "https://yandex.ru/maps/?text="+encodeURIComponent(project.address)],
     ]),
   });

@@ -3,7 +3,7 @@
 import { jsPDF } from "./jspdf.es.min-B3wgwqTW.js";
 import QRCode from "./browser-Mfnuq5tu.js";
 
-const pageUrl = "https://rusyarusyarusya.github.io/globusarenda/#project-naberezhnaya";
+import { publicLink } from "./public-link.js";
 const ink = "#073F57", teal = "#006973", slate = "#325968", mist = "#EDF8FA";
 const white = "#FFFFFF", aqua = "#AFEAF0", rule = "#CAECEF", coral = "#B83721";
 
@@ -64,6 +64,7 @@ async function planImage(asset, zone) {
 }
 
 export async function buildPdf({zone, project, property, asset, photos = []}) {
+  const pageUrl = publicLink(project.id, zone);
   const pdf = new jsPDF({unit:"pt",format:"a4",compress:true,putOnlyUsedFonts:true});
   const width = pdf.internal.pageSize.getWidth(), height = pdf.internal.pageSize.getHeight();
   const left=36, right=width-left, inner=right-left;
@@ -152,8 +153,8 @@ export async function buildPdf({zone, project, property, asset, photos = []}) {
     link(property.email,"mailto:"+property.email,left+142,782,11.8,white);
     line("ВКонтакте",left,809,10,aqua,true);
     link(property.vk.replace(/^https?:\/\//,""),property.vk,left+68,809,10,white,false);
-    line("Страница",right-98,778,10,aqua,true,"right");
-    line("проекта",right-98,792,10,aqua,true,"right");
+    line(zone ? "На плане" : "Страница",right-98,778,10,aqua,true,"right");
+    line(zone ? zone.area+" м²" : "проекта",right-98,792,10,aqua,true,"right");
     pdf.addImage(qr,"PNG",right-86,739,86,86,"qr","FAST");
     pdf.link(right-158,739,158,86,{url:pageUrl});
   }
@@ -196,7 +197,7 @@ export async function buildPdf({zone, project, property, asset, photos = []}) {
   paragraph("Вход с Набережной ведёт в холл. Слева по проекту кафе, справа — зал магазина. Во дворе предусмотрен навес для разгрузки.",left,579,inner,11.3,slate);
   paragraph("На плане участка обозначены две парковки на 20 и 7 машин. На Набережной отмечена остановка общественного транспорта.",left,617,inner,11.3,slate);
   link("Открыть адрес на Яндекс Картах",project.mapUrl,left,662,10.8);
-  link("Посмотреть 3D-модель",pageUrl,right-128,662,10.8);
+  link("Посмотреть 3D-модель",publicLink(project.id),right-128,662,10.8);
   footer();
 
   albums.forEach((items,i)=>{

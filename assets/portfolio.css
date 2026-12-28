@@ -82,3 +82,7 @@ header[data-site="abk"] .bar .phone svg { background: #a7e7d6; color: #10423d; }
   .project-tabs i { display: none; }
   .project-card { grid-template-columns: 32% minmax(0,1fr); gap: 10px; }
 }
+
+.project-catalog .section-head { flex-wrap:wrap; row-gap:12px; }
+.project-guide { display:inline-flex; align-items:center; min-height:44px; padding:10px 16px; gap:10px; background:var(--project-panel,#fff1bd); color:var(--project-ink,#171916); border-radius:14px; font-size:14px; font-weight:760; }
+.project-guide:hover { text-decoration:underline; text-underline-offset:4px; }

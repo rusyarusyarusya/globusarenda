@@ -1,3 +1,4 @@
+import { publicLink } from "./public-link.js";
 import { createAttachments } from "./proposal-photos.js";
 import { photos, published, illustrations, yandexPhotos, yandexWidget } from "./media.js";
 
@@ -12,6 +13,8 @@ const zones = [
 
 const cameras = [["front", "Фасад"], ["side", "Сбоку"], ["rear", "Разгрузка"], ["night", "Вечер"]];
 const symbols = {
+  share:"M18 2a3 3 0 1 0 .01 6A3 3 0 0 0 18 2ZM5 9a3 3 0 1 0 .01 6A3 3 0 0 0 5 9Zm13 7a3 3 0 1 0 .01 6A3 3 0 0 0 18 16ZM8 10.5l7.2-4M8 13.5l7.2 4",
+  copy:"M9 9h12v12H9ZM5 15H3V3h12v2",
   expand: "M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5",
   download: "M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
   pin: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
@@ -27,14 +30,14 @@ const symbols = {
 const base = "#project-naberezhnaya";
 const zoneTitle = zone => zone.name + " · " + zone.area + " м²";
 
-export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
+export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) {
   const {Attachments,Worksheet}=createAttachments({React,asset});
   const {createElement: h, useState, useRef, useEffect, Fragment} = React;
   const icon = name => h("svg", {width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true}, h("path",{d:symbols[name]}));
   const button = (glyph, label, onClick, extra = {}) => h("button", {type:"button", title:label, "aria-label":label, onClick,...extra},icon(glyph));
   const external = (href, text, className) => h("a", {href, className, target:"_blank", rel:"noreferrer"},text,icon("send"));
 
-  function Modal({children, dismiss, title, keys}) {
+  function Modal({children, dismiss, title, keys, compact}) {
     const ref = useRef(null);
     useEffect(() => {
       const dialog = ref.current;
@@ -43,14 +46,68 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
       document.documentElement.style.overflow = "hidden";
       return () => { dialog.close(); document.documentElement.style.overflow = oldOverflow; };
     }, []);
-    return h("dialog",{className:"gl-modal",ref,"aria-label":title,onCancel:dismiss,onKeyDown:keys,
+    return h("dialog",{className:compact?"gl-modal gl-compact":"gl-modal",ref,"aria-label":title,onCancel:dismiss,onKeyDown:keys,
       onClick:e=>{ if(e.target===e.currentTarget) dismiss(); }},
       h("div",{className:"gl-modal-inner"},
         h("div",{className:"gl-modal-title"}, h("strong",null,title),button("close","Закрыть",dismiss)),
         children));
   }
 
-  function Gallery({id, property}) {
+  function SharePanel({id, zone, contacts, dismiss}) {
+    const [card,setCard]=useState(null);
+    const [status,feedback]=useState("");
+    const input=useRef(null);
+    const url=publicLink(id,zone);
+    const title=(id==="globus" ? "Globus на Заводской" : "Globus на Набережной")+
+      (zone ? " · "+zoneTitle(zone) : "");
+    useEffect(()=>{
+      let cancelled=false, src;
+      import("./share-card.js").then(m=>m.renderCard({id, zone, contacts, asset}))
+        .then(blob=>{
+          if(cancelled) return;
+          src=URL.createObjectURL(blob);
+          setCard({blob,src});
+        }).catch(()=>{ if(!cancelled) setCard(false); });
+      return ()=>{cancelled=true; if(src) URL.revokeObjectURL(src);};
+    },[id,zone,contacts]);
+    const selectLink=()=>{
+      input.current?.focus();
+      input.current?.select();
+      feedback("Ссылка выделена. Скопируйте её вручную.");
+    };
+    const copy=async()=>{
+      try {
+        await navigator.clipboard.writeText(url);
+        feedback("Ссылка скопирована");
+      } catch {selectLink();}
+    };
+    const share=async()=>{
+      try { await navigator.share({title, text:title, url}); }
+      catch (error) { if(error.name!=="AbortError") selectLink(); }
+    };
+    return h(Modal,{title:zone ? "Поделиться зоной" : "Поделиться объектом",dismiss,compact:true},
+      h("div",{className:"gl-send-card","data-project":id},
+        card ? h("img",{src:card.src,alt:"Карточка с адресом, контактами по аренде и QR-кодом"}) :
+          h("div",{role:"status"},card===false ? "Карточку создать не удалось. Можно отправить ссылку." : "Готовим карточку…"),
+        h("div",null,h("h3",null,title.replace(" м²","\u00a0м²")),
+          h("p",null,zone?"Ссылка и QR-код откроют выбранную зону на плане.":"Ссылка и QR-код откроют страницу объекта с планом и материалами по аренде."),
+          h("input",{type:"text",readOnly:true,value:url,ref:input,"aria-label":"Прямая ссылка",onFocus:e=>e.target.select()}),
+          h("button",{className:"btn primary",onClick:copy},"Скопировать ссылку",icon("copy")),
+          h("button",{className:"btn secondary",disabled:!card,onClick:()=>saveFile(card.blob,title.replaceAll(" · ","-")+".png")},"Скачать карточку PNG",icon("download")),
+          !!navigator.share && h("button",{className:"btn secondary",onClick:share},"Отправить ссылку",icon("share")),
+          h("a",{className:"gl-inline",href:asset("Globus-guide.pdf"),download:"Глобус-обзор-двух-ТЦ.pdf"},"Обзор двух ТЦ · PDF",icon("download")),
+          h("small",{role:"status"},status))));
+  }
+
+  function ShareButton({id, zone, contacts}) {
+    const [open,show]=useState(false);
+    return h(Fragment,null,
+      h("button",{type:"button",className:"gl-send","aria-haspopup":"dialog",onClick:()=>show(true)},
+        icon("share"),zone?"Карточка с QR-кодом":"Поделиться объектом"),
+      open && h(SharePanel,{id,zone,contacts,dismiss:()=>show(false)}));
+  }
+
+  function Gallery({id, property, contacts=property}) {
     const isMain = id === "globus";
     const real = published[id] ?? [];
     const renders = illustrations[id] ?? [];
@@ -71,6 +128,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
     return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
         h("h2",null, isMain?"Глобус на Заводской": mode==="photos"?"Фотографии объекта":"Фасады по проекту"),
+        (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts}),
         tabs.length>1 && h("div",{className:"gl-switch"},tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>choose(i)},t[1])))),
       h("p",{className:"gl-lead"},mode==="photos" ? "Фотографии торгового центра" : isMain ?
         "Виды в 3D. Выберите ракурс, чтобы рассмотреть его крупнее." : "Архитектурные визуализации. Вид здания после открытия может отличаться."),
@@ -197,7 +255,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
 
   function ProposalFiles({zone,project,property}) {
     const [state,set]=useState("");
-    const disabled=state==="word"||state==="pdf"||state==="zip";
+    const disabled=["word","pdf","slides","zip"].includes(state);
     async function download(kind) {
       set(kind);
       try {
@@ -205,6 +263,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
         const basename="Глобус-26А-КП"+(zone?"-"+zone.area+"-м²":"-бланк");
         const word=()=>import("./river-word.js").then(m=>m.buildProposal(params));
         const pdf=()=>import("./river-pdf.js").then(m=>m.buildPdf(params));
+        const slides=()=>import("./river-slides.js").then(m=>m.buildSlides(params));
         if(kind==="zip") {
           const {r:zip}=await import("./browser-Df4Ca0Bo.js");
           const bytes=async file=>{
@@ -215,11 +274,14 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
           const files={
             [basename+".docx"]:await bytes(word()),
             [basename+".pdf"]:await bytes(pdf()),
+            [basename+".pptx"]:await bytes(slides()),
+            "Контакты по аренде.vcf":new TextEncoder().encode(vcard({...property, ...project}).replace(/\r?\n/g,"\r\n")),
             "План первого этажа.pdf":await bytes(fetch(asset("Globus-26A.pdf"))),
             "Рабочий лист переговоров.docx":await bytes(fetch(asset("Globus-negotiation.docx"))),
           };
           saveFile(new Blob([zip(files,{level:1})],{type:"application/zip"}),basename+".zip");
         } else if(kind==="word") saveFile(await word(),basename+".docx");
+        else if(kind==="slides") saveFile(await slides(),basename+".pptx");
         else saveFile(await pdf(),basename+".pdf");
         set("ready");
       } catch {
@@ -230,8 +292,8 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
       state===kind ? "Готовим…" : label, icon("download"));
     return h("div",{className:"gl-formats",id:"project-naberezhnaya/proposal"},
       h("strong",null,zone ? "КП по выбранной зоне" : "Бланк коммерческого предложения"),
-      h("div",null,fileButton("pdf","PDF"),fileButton("word","Word"),fileButton("zip","Комплект ZIP")),
-      h("small",null,"В ZIP входят оба формата КП, план и рабочий лист переговоров."),
+      h("div",null,fileButton("pdf","PDF"),fileButton("word","Word"),fileButton("slides","PowerPoint"),fileButton("zip","Комплект ZIP")),
+      h("small",{role:"status"}, disabled && state==="zip" ? "Собираем шесть файлов в один архив…" : "В ZIP входят три формата КП, план, лист переговоров и контакты для телефона."),
       state==="error"&&h("span",{role:"alert"},"Не удалось собрать документы. Повторите попытку или напишите нам."),
       state==="ready"&&h("span",{role:"status"},"Файл подготовлен для скачивания."));
   }
@@ -245,7 +307,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
     const select = item => {
       setZone(item);
       setLinkMessage("");
-      if (linkedZone()) history.replaceState(history.state, "", base+"/plan"+(item?"/"+item.id:""));
+      if (location.hash.startsWith(base+"/plan") || (item && location.hash===base)) history.replaceState(history.state, "", base+"/plan"+(item?"/"+item.id:""));
     };
     useEffect(()=>{
       const follow=()=>{
@@ -260,7 +322,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
       return ()=>window.removeEventListener("hashchange",follow);
     },[]);
     const shareZone=async()=>{
-      const url="https://rusyarusyarusya.github.io/globusarenda/"+base+"/plan/"+zone.id;
+      const url=publicLink(project.id, zone);
       try {
         await navigator.clipboard.writeText(url);
         setLinkMessage("Ссылка скопирована");
@@ -310,10 +372,12 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile}) {
             h("div",{className:"gl-actions"},
               h("a",{className:"btn primary",href:navigation,onClick:contact},zone?"Обсудить аренду":"Предложить формат",icon("send")),
               zone && h("button",{className:"gl-clear",onClick:()=>select(null)},"Снять выбор")),
-            zone && h("button",{className:"gl-inline gl-share",onClick:shareZone,"aria-live":"polite"},linkMessage||"Скопировать ссылку на зону",icon("send")),
+            zone && h("div",{className:"gl-share-actions"},
+              h("button",{className:"gl-inline gl-share",onClick:shareZone,"aria-live":"polite"},linkMessage||"Скопировать ссылку",icon("copy")),
+              h(ShareButton,{key:zone.id,id:project.id,zone,contacts:property})),
             h(ProposalFiles,{zone,property,project,key:zone?.id || "blank"}))),
         h(Attachments,{id:project.id}),h(Worksheet)),
-      h(Gallery,{id:project.id,property:project}),
+      h(Gallery,{id:project.id,property:project,contacts:property}),
       h("section",{className:"wrap gl-about project-about",id:"project-naberezhnaya/about",tabIndex:-1,"aria-labelledby":"about-title"},
         h("div",{className:"about-heading"},
           h("span",null,"О проекте"),

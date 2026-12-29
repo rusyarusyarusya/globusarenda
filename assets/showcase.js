@@ -166,15 +166,15 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const active = slides[current];
     return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
-        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Стоянка и автосервис":id==="abk"?"Пример офиса":id==="magnum-1"?"Залы и входы":property.name),
+        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Стоянка и автосервис":id==="abk"?"Бизнес-центр АБК":id==="magnum-1"?"Залы и входы":property.name),
         (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts}),
-        id==="abk"&&h("a",{className:"gl-inline",href:"#project-abk/office",onClick:revisitStudy},icon("rotate"),"Тур по офису")),
+        id==="abk"&&h("a",{className:"gl-inline",href:"#project-abk/facade",onClick:revisitStudy},icon("rotate"),"Фасад в 3D")),
       isMain && !real.length && h(Sources,{property}),
       h("div",{className:"gl-gallery-head"},
         tabs.length>1 ? h("div",{className:"gl-switch",role:"group","aria-label":"Материалы объекта"},
           tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>{choose(i);expand(false);}},t[1]+" · "+t[2].length))) :
-          h("h3",null,mode==="photos"?id==="autoservice"?"Съёмка на объекте":"Фотографии объекта":isMain?"3D-виды торгового центра":id==="abk"?"Три зоны офиса":id==="magnum-1"?"Два ракурса":"Виды по проекту"),
-        mode==="renders" && !isMain && h("p",{className:"gl-lead"},id==="abk"?"Вариант для обсуждения. Планировка АБК пока не утверждена.":id==="magnum-1"?"3D-эскиз без масштаба. Площади предварительные.":"Архитектурные визуализации. Вид здания после открытия может отличаться."),
+          h("h3",null,mode==="photos"?id==="autoservice"?"Съёмка на объекте":"Фотографии объекта":isMain?"3D-виды торгового центра":id==="abk"?"Фасад и кабинеты":id==="magnum-1"?"Два ракурса":"Виды по проекту"),
+        mode==="renders" && !isMain && h("p",{className:"gl-lead"},id==="abk"?"3D-эскизы по фотографии фасада. Расположение кабинетов показано для примера.":id==="magnum-1"?"3D-эскиз без масштаба. Площади предварительные.":"Архитектурные визуализации. Вид здания после открытия может отличаться."),
         mode==="renders" && isMain && h("p",{className:"gl-lead"},"Выберите ракурс, чтобы рассмотреть его крупнее.")),
       slides.length>1 && h("button",{type:"button",className:"look-open",onClick:()=>{autoplay(true);set(0)}},
         h("svg",{width:14,height:14,viewBox:"0 0 14 14",fill:"currentColor","aria-hidden":true},h("path",{d:"M2 1v12l10-6Z"})),"Смотреть все · "+slides.length),
@@ -455,7 +455,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
           h("div",null,h("h3",null,"Вход с Набережной"),h("p",null,"По проекту из тамбура посетители попадают в холл площадью 138,10 м². Слева кафе, справа зал магазина.")),
           h("div",null,h("h3",null,"Две парковки на 27 мест"),h("p",null,"На плане участка предусмотрены парковки на 20 и 7 машин. Со стороны Набережной отмечена остановка общественного транспорта.")),
           h("div",null,h("h3",null,"Раздельная загрузка"),h("p",null,"Для кафе и магазина запроектированы отдельные места приёма поставок под общим навесом площадью 219,19 м².")),
-          h("div",{className:"gl-links"},external(openMap+"auto","На машине"),external(openMap+"pd","Пешком"))),
+          h("div",{className:"gl-links"},external(openMap+"auto","На машине"),external(openMap+"pd","Пешком"),external(openMap+"mt","На транспорте"))),
         h("a",{href:navigation,className:"btn primary"},"Связаться",icon("send"))),
       h(Inquiry,{project:draft,property,zone,clearZone:()=>select(null)}),
       h(Cards,{project}),
@@ -468,7 +468,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
 
   function AbkFiles({project,property}){
     return h("section",{className:"wrap sv-files abk-files",id:"project-abk/proposal"},
-      h("div",null,h("h2",null,"Ваши требования к АБК"),h("p",null,"Запишите, сколько нужно рабочих мест и как вы планируете принимать посетителей. Площади и сроки пока не утверждены.")),
+      h("div",null,h("h2",null,"Материалы об АБК"),h("p",null,"Скачайте презентацию для коллег или заполните лист обсуждения. В нём можно отметить нужное число рабочих мест и вопросы по перепланировке.")),
       h("div",{className:"sv-file-actions"},h(Brief,{id:project.id}),h("a",{href:asset("Globus-viewing.xlsx"),download:"Глобус-сравнение.xlsx"},"Сравнение · Excel",icon("download")),
         h("a",{href:asset("Globus-abk.pptx"),download:"Глобус-АБК.pptx"},"Презентация",icon("download")),
         h(ShareButton,{id:project.id,contacts:property})));

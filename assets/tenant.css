@@ -18,7 +18,7 @@ dialog.pick-modal {color:#191d1b;background:#fff;width:min(1060px,96vw);border:n
 .pick-scroll {overflow:auto;overscroll-behavior:contain;min-height:0;padding:20px 28px 24px;position:relative;outline-offset:-4px}
 .pick-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}
 .pick-card {--tint:#ffce31;--tone:#211c09;background:#fff;border:1px solid #d9ded8;border-radius:17px;padding:16px;display:flex;flex-direction:column;min-width:0}
-.pick-card[data-p=abk] {--tint:#bcf0df;--tone:#103f37}
+.pick-card[data-p=abk] {--tint:#dbeaff;--tone:#102c55}
 .pick-card[data-p=autoservice] {--tint:#21272c;--tone:white}
 .pick-card[data-p=magnum-1] {--tint:#ffddbe;--tone:#4c2515}
 .pick-card[data-p=naberezhnaya] {--tint:#c4f1f5;--tone:#0e4058}
@@ -76,7 +76,7 @@ dialog.pick-modal {color:#191d1b;background:#fff;width:min(1060px,96vw);border:n
 .pick-modal .pick-head span {font-size:13px}
 .project-strip .project-tabs > a[data-kind="magnum"]:not([aria-current]) i {background:#c57031}
 .project-strip .project-tabs > a[data-kind="river"]:not([aria-current]) i {background:#188595}
-.project-strip .project-tabs > a[data-kind="abk"]:not([aria-current]) i {background:#2f7d6e}
+.project-strip .project-tabs > a[data-kind="abk"]:not([aria-current]) i {background:#205bbc}
 .documents>.choose-brief {margin:-4px 0 18px 0;background:#fff1b8}
 .gl-plan>.choose-brief {margin-top:16px;background:#def6f8;color:#073f57}
 .gl-model .gl-tools button.river-tour {display:flex;gap:6px;align-items:center;padding:8px 15px;width:auto;min-width:106px;background:var(--ink);color:white;border-radius:30px;font-weight:780;line-height:1.2}
@@ -122,7 +122,7 @@ dialog.pick-modal {color:#191d1b;background:#fff;width:min(1060px,96vw);border:n
 :is([data-kind=magnum],[data-kind=abk]) .gl-tiles[data-mode=renders] button {background:var(--project-panel);padding:8px 8px 45px}
 :is([data-kind=magnum],[data-kind=abk]) .gl-tiles[data-mode=renders] button>span {background:none;color:var(--project-ink);padding:13px 16px}
 :is([data-kind=magnum],[data-kind=abk]) .gl-tiles[data-mode=renders] img {object-fit:contain;aspect-ratio:1.55}
-.look[data-image^="abk-"] .look-stage {background:#dff8ef}
+.look[data-image^="abk-"] .look-stage {background:#e8f4ff}
 .look[data-image^="magnum-"] .look-stage {background:#ffebdd}
 @media(max-width:650px){:is([data-kind=abk],[data-kind=magnum]) .gl-tiles[data-mode=renders] {grid-template-columns:1fr}
 :is([data-kind=abk],[data-kind=magnum]) .gl-tiles[data-mode=renders] button:nth-child(n){grid-column:auto}
@@ -134,3 +134,15 @@ dialog.pick-modal {color:#191d1b;background:#fff;width:min(1060px,96vw);border:n
 .pick-manual{padding:0 20px 6px;font-size:12px}
 .pick-manual input{display:block;border:1px solid #b7c5c2;border-radius:8px;width:100%;padding:6px 8px;margin-top:4px;font-size:16px}
 @media(max-width:445px){.pick-caption .pick-copy{width:40px;padding:0;justify-content:center}.pick-copy span{display:none}}
+.pick-text {color:#174936;font-weight:760;min-height:42px;font-size:13px;padding:4px}
+.pick-text:hover {text-decoration:underline}
+.pick-request {font-size:14px;font-weight:700;margin:4px 20px}
+.pick-request textarea {font-size:14px;display:block;margin-top:5px;resize:none;width:100%;min-width:0;border-radius:10px;border:1px solid #baccc4;padding:6px}
+@media(max-width:580px) {
+ .pick-modal .pick-links {gap:6px;justify-content:space-between;flex:1 1 100%}
+ .pick-text,.pick-modal .pick-links a {font-size:12px;padding:2px}
+ .pick-links .pick-go {font-size:12px;padding-inline:9px}
+ .pick-links .pick-go svg {display:none}
+ .pick-modal .pick-bar {row-gap:3px}
+ .pick-modal .pick-back {min-height:30px}
+}

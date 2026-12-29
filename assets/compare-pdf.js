@@ -2,7 +2,7 @@ import {jsPDF} from "./jspdf.es.min-B3wgwqTW.js";
 import QR from "./browser-Mfnuq5tu.js";
 import {publicLink} from "./public-link.js";
 import {briefFile} from "./choices.js";
-const colors={globus:["#ffcf31","#201d0d"],naberezhnaya:["#b4eef4","#073f57"],"magnum-1":["#ffd9bd","#502910"],autoservice:["#242b32","#fff"],abk:["#bfe8db","#0a4138"]};
+const colors={globus:["#ffcf31","#201d0d"],naberezhnaya:["#b4eef4","#073f57"],"magnum-1":["#ffd9bd","#502910"],autoservice:["#242b32","#fff"],abk:["#dbeaff","#102c55"]};
 export async function comparison(rooms,contacts,asset){
  const pdf=new jsPDF({unit:"pt",format:"a4",compress:true,putOnlyUsedFonts:true});
  pdf.setProperties({title:"Моя подборка · Глобус",author:"Глобус · Аренда"});

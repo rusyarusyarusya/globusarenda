@@ -80,7 +80,13 @@ export function createStories({React, asset, Brief, Gallery, Cards, Inquiry, Mod
     const readZone=()=>auto?null:rooms.find(r=>location.hash===base+"/plan/"+r.area)??null;
     const [zone,choose]=useState(readZone);
     React.useEffect(()=>{
-      const sync=()=>{ if(location.hash.startsWith(base+"/plan/"))choose(readZone()); };
+      const sync=()=>{
+        if(!location.hash.startsWith(base+"/plan/"))return;
+        const room=readZone();
+        choose(room);
+        // Switching rooms (or reopening the same one) keeps the same page section.
+        if(room)document.getElementById("project-magnum-1/plan")?.scrollIntoView({behavior:"instant"});
+      };
       window.addEventListener("hashchange",sync);
       return ()=>window.removeEventListener("hashchange",sync);
     },[base]);
@@ -98,7 +104,7 @@ export function createStories({React, asset, Brief, Gallery, Cards, Inquiry, Mod
             h("span",{className:"future-tag"},h(project.icon,{"aria-hidden":true}),project.label),
             h("h1",null,project.name),
             project.mapUrl&&h("a",{className:"sv-address",target:"_blank",rel:"noreferrer",href:project.mapUrl},icon("pin"),project.address),
-            project.mapUrl&&h("div",{className:"mag-routes"},[["auto","На машине"],["pd","Пешком"]].map(([mode,label])=>h("a",{key:mode,href:"https://yandex.ru/maps/?rtext=~"+encodeURIComponent(project.address)+"&rtt="+mode,rel:"noreferrer",target:"_blank"},label,icon("send"))), h("a",{target:"_blank",rel:"noreferrer",href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(project.address)},"Google Карты",icon("send"))),
+            project.mapUrl&&h("div",{className:"mag-routes"},[["auto","На машине"],["pd","Пешком"],["mt","На транспорте"]].map(([mode,label])=>h("a",{key:mode,href:"https://yandex.ru/maps/?rtext=~"+encodeURIComponent(project.address)+"&rtt="+mode,rel:"noreferrer",target:"_blank"},label,icon("send"))), h("a",{target:"_blank",rel:"noreferrer",href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(project.address)},"Google Карты",icon("send"))),
             h("p",null,project.intro),
             h("div",{className:"future-actions"},
               h("a",{className:"btn primary",href:base+"/contacts"},"Связаться",icon("send")),

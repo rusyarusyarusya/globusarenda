@@ -14,8 +14,8 @@ async function image(src) {
 export async function renderCard({id, zone, contacts, asset}) {
   const river = id === "naberezhnaya";
   const abk=id==="abk",auto=id==="autoservice",magnum=id==="magnum-1";
-  const ink = abk ? "#103f3b" : river ? "#073f57" : magnum ? "#482812" : "#171916";
-  const accent = abk ? "#a7e7d6" : river ? "#9be8f2" : magnum ? "#ffc08c" : "#ffcf32";
+  const ink = abk ? "#102c55" : river ? "#073f57" : magnum ? "#482812" : "#171916";
+  const accent = abk ? "#b7d6ff" : river ? "#9be8f2" : magnum ? "#ffc08c" : "#ffcf32";
   const cover = published[id]?.[0];
   const [facade, logo, qr, photo] = await Promise.all([
     auto?image(asset("service-facade.webp")):image(asset(abk?"abk-0.webp":magnum?"magnum-3d.png":river ? "river-front.webp" : "facade.png")),
@@ -44,20 +44,20 @@ export async function renderCard({id, zone, contacts, asset}) {
     c.fillText(text,x,y);
   };
   const sky = c.createLinearGradient(0,0,920,910);
-  sky.addColorStop(0,abk?"#effff8":river ? "#e9fdfb" : magnum ? "#fff3e6" : "#fff4c4");
+  sky.addColorStop(0,abk?"#f1f7ff":river ? "#e9fdfb" : magnum ? "#fff3e6" : "#fff4c4");
   sky.addColorStop(1,accent);
   rect(0,0,1080,1350,0,sky);
   c.drawImage(logo,54,50,79,79);
   line("Глобус",149,91,45);
   line("А Р Е Н Д А",151,121,20);
   line("Н А Д Ы М",1016,103,29,800,ink,300,"right");
-  line(abk?"АБК":magnum?"Магнум 1":auto?"Тёплая стоянка и автосервис":river ? "Globus на Набережной" : "Globus на Заводской",58,246,91);
-  line(abk?"Проект в планах":magnum?"ул. Набережная им. Оруджева, 22А":auto?"Подготовка к открытию":river ? "ул. Набережная им. Оруджева, 26А" : "ул. Заводская, 1/5",62,313,41,600);
+  line(abk?"Бизнес-центр АБК":magnum?"Магнум 1":auto?"Тёплая стоянка и автосервис":river ? "Globus на Набережной" : "Globus на Заводской",58,246,91);
+  line(abk?"Офисы в центре Надыма · 4 этажа":magnum?"ул. Набережная им. Оруджева, 22А":auto?"Подготовка к открытию":river ? "ул. Набережная им. Оруджева, 26А" : "ул. Заводская, 1/5",62,313,41,600);
   // The two transparent exports have different amounts of padding.
   if (auto) {
     c.drawImage(facade,103,309,874,437);
   } else if(abk){
-    c.drawImage(facade,220,330,640,392);
+    c.drawImage(facade,135,316,810,405);
   } else if(magnum){
     c.drawImage(facade,225,320,630,406);
   } else if (photo) {
@@ -71,12 +71,12 @@ export async function renderCard({id, zone, contacts, asset}) {
     c.restore();
   } else if (river) c.drawImage(facade,14,207,1052,631);
   else c.drawImage(facade,-48,263,1176,530);
-  line(abk?"Пример офиса · Планировка не утверждена":magnum?"Объёмный эскиз · Размеры предварительные":auto?"Стоянка · 3D-эскиз по фото":photo ? cover[1] : river ? "3D по проекту" : "3D-визуализация",1016,756,23,600,ink,950,"right");
+  line(abk?"3D-эскиз фасада по фотографии":magnum?"Объёмный эскиз · Размеры предварительные":auto?"Стоянка · 3D-эскиз по фото":photo ? cover[1] : river ? "3D по проекту" : "3D-визуализация",1016,756,23,600,ink,950,"right");
 
   rect(0,795,1080,555,[48,48,0,0],ink);
-  const heading = abk ? "Обсудим будущую аренду" : zone ? zone.name+" · "+zone.area+" м²" : auto?"Бокс и помещения на двух этажах":magnum?"80 м² и 30 м²":river ? "Обсудим аренду заранее" : "Две зоны на плане";
+  const heading = abk ? "Офис под вашу команду" : zone ? zone.name+" · "+zone.area+" м²" : auto?"Бокс и помещения на двух этажах":magnum?"80 м² и 30 м²":river ? "Обсудим аренду заранее" : "Две зоны на плане";
   line(heading,60,899,64,800,"white");
-  const note = abk?"Срок открытия пока не определён.":auto?"На сайте можно рассмотреть фасад стоянки и каркас гаражей в 3D."
+  const note = abk?"Объединение кабинетов — по согласованию. Принимаем заявки.":auto?"На сайте можно рассмотреть фасад стоянки и каркас гаражей в 3D."
     :magnum?"Площади по эскизу. Доступность уточним при обращении."
     :!river ? "Витрина у «Тундры» и зона справа от «Монетки»"
     : zone?.id==="islands" ? "Площадь всей зоны по проекту. Размер острова обсудим."

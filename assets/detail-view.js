@@ -2,17 +2,23 @@ import { publicLink } from "./public-link.js";
 
 // Only the building detail belongs in the URL. Camera movement is local.
 const river = {corner:"Сравнить", construction:"Стройка", design:"Проект"};
-const abk = {cabinet:"Кабинет", corridor:"Коридор", office:"Пример офиса"};
+const abk = {facade:"Фасад", evening:"Вечер", block:"Кабинеты"};
+const legacy={cabinet:"single",corridor:"block",office:"joined"};
+export const officeViews=["single","block","joined"];
+const isOffice=id=>officeViews.includes(id);
 const names = {
   corner:"Угловая витрина", construction:"Угловой проём", design:"Угловая витрина",
-  cabinet:"Кабинет у окна", corridor:"Коридор"
+  facade:"Дневной вид",evening:"Вечерний вид",single:"Один кабинет",block:"Соседние кабинеты",joined:"Общий офис"
 };
 const notes = {
   corner:"Слева — эскиз по фото стройки, справа — проект. Сдвиньте разделитель.",
   construction:"По фотографии со стройки. Снимок показывает один из этапов работ.",
   design:"По проекту остекление продолжается вдоль боковой стены.",
-  cabinet:"Эскиз по фото. Размеры и расположение мебели примерные.",
-  corridor:"Эскиз по фото. Длина прохода и число дверей условны."
+  facade:"Фасад по фотографии. Поверните здание, чтобы рассмотреть вход справа под полосатым козырьком.",
+  evening:"Пример вечернего освещения. Подсветка окон не указывает на доступность кабинетов.",
+  single:"Пример одного кабинета. Этаж и расположение показаны условно.",
+  block:"Три соседних кабинета с перегородками. Этаж и расположение показаны для примера.",
+  joined:"Пример объединения трёх кабинетов. Этаж условный. Возможность перепланировки уточним для вашего офиса."
 };
 const art = {
   plus:"M5 12h14M12 5v14", minus:"M5 12h14",
@@ -38,9 +44,11 @@ export function createDetails(React) {
   function useScene(project) {
     const isRiver=project==="naberezhnaya";
     const base="#project-"+project, options=isRiver?river:abk;
+    const valid=name=>Object.hasOwn(options,name)||(!isRiver&&isOffice(name));
+    const normalize=name=>!isRiver&&Object.hasOwn(legacy,name)?legacy[name]:name;
     const read=()=>{
-      const route=location.hash.slice(base.length+1);
-      return Object.hasOwn(options,route)?route:isRiver?null:"cabinet";
+      const route=normalize(location.hash.slice(base.length+1));
+      return valid(route)?route:isRiver?null:"facade";
     };
     const [scene,set]=useState(read);
     const wrap=useRef(null);
@@ -48,9 +56,9 @@ export function createDetails(React) {
       let frame;
       function sync(){
         if(location.hash!==base&&!location.hash.startsWith(base+"/"))return;
-        const name=location.hash.slice(base.length+1);
+        const name=normalize(location.hash.slice(base.length+1));
         // Following a link to the plan, gallery or contacts must not reset the viewer.
-        if(name&&!Object.hasOwn(options,name))return;
+        if(name&&!valid(name))return;
         set(read());
         cancelAnimationFrame(frame);
         if(name)frame=requestAnimationFrame(()=>wrap.current?.scrollIntoView({block:"center",behavior:"instant"}));
@@ -59,8 +67,9 @@ export function createDetails(React) {
       window.addEventListener("hashchange",sync);
       return ()=>{cancelAnimationFrame(frame);window.removeEventListener("hashchange",sync)};
     },[base]);
-    function pick(value) {
+    function pick(value,writeURL=true) {
       set(value);
+      if(!writeURL)return;
       const href=base+(value?"/"+value:"");
       history.replaceState(history.state,"",href);
     }
@@ -70,8 +79,9 @@ export function createDetails(React) {
   function Tabs({scene,choose}) {
     const isRiver=Object.hasOwn(river,scene);
     const ids=isRiver?["construction","corner","design"]:Object.keys(abk);
+    const active=isOffice(scene)?"block":scene;
     return h("div",{className:"dv-tabs",role:"group","aria-label":isRiver?"Угловая витрина":"Виды АБК"},
-      ...ids.map(id=>h("button",{key:id,type:"button","aria-pressed":scene===id,onClick:()=>choose(id)},(isRiver?river:abk)[id])));
+      ...ids.map(id=>h("button",{key:id,type:"button","aria-pressed":active===id,onClick:()=>choose(id)},(isRiver?river:abk)[id])));
   }
 
   function Drawing({scene,isRiver,camera,change,stop}) {
@@ -96,7 +106,7 @@ export function createDetails(React) {
         ctx.save();
         ctx.translate(w*(1-scale)/2,h*(1-scale)/2);
         ctx.scale(scale,scale);
-        painter.current(ctx,w,h,angle,built);
+        painter.current(ctx,w,h,angle,isRiver?built:id);
         ctx.restore();
       };
       draw(el,id==="design");
@@ -111,10 +121,10 @@ export function createDetails(React) {
       let disposed=false;
       const el=canvas.current,observer=new ResizeObserver(update);
       observer.observe(el);
-      const source=isRiver?import("./river-corner.js"):import("./abk-rooms.js");
+      const source=isRiver?import("./river-corner.js"):import("./abk-building.js");
       source.then(m=>{
         if(disposed)return;
-        painter.current=isRiver?m.drawCorner:scene==="cabinet"?m.drawCabinet:m.drawCorridor;
+        painter.current=isRiver?m.drawCorner:m.drawBuilding;
         update();wait(false);
       }).catch(()=>{if(!disposed)fail(true)});
       return ()=>{disposed=true;observer.disconnect();painter.current=null};
@@ -168,7 +178,7 @@ export function createDetails(React) {
       onClick:e=>{if(e.target===ref.current)close()}},children);
   }
 
-  function Study({scene,choose,office=null}) {
+  function Study({scene,choose,format="block"}) {
     const isRiver=Object.hasOwn(river,scene);
     const [camera,set]=useState(idle);
     const [open,expand]=useState(0); // Keep the occupied height while the panel moves into a dialog.
@@ -206,7 +216,7 @@ export function createDetails(React) {
     },[open]);
     useLayoutEffect(()=>{
       stop();copy(false);
-      if(!isRiver)set(idle);
+
     },[scene]);
     const share=async()=>{
       const url=publicLink(project)+"/"+scene;
@@ -247,21 +257,23 @@ export function createDetails(React) {
     },[turning]);
 
     function select(id){
-      if(id==="office"||!id)close();
+      if(!id)close();
       choose(id);
       if(!id)requestAnimationFrame(()=>document.querySelector(".gl-corner")?.focus({preventScroll:true}));
     }
     const title=isRiver?"Угловая витрина":"АБК";
-    const panel=()=>h("div",{ref:outer,className:"dv-board","data-project":project},
+    const panel=()=>h("div",{ref:outer,className:"dv-board","data-project":project,"data-scene":scene},
       h("div",{className:"dv-top"},
         isRiver&&h("button",{type:"button",className:"dv-back",onClick:()=>select(null)},icon("back"),"Весь ТЦ"),
-        h(Tabs,{scene,choose:select}),
+        h(Tabs,{scene,choose:id=>select(id==="block"?format:id)}),
         !!open&&tool("close","Закрыть",close,{className:"dv-close"})),
-      scene==="office"?office:
       h(React.Fragment,null,
         h("div",{className:"dv-title"},h("strong",null,names[scene]),
-          h("span",null,isRiver?"3D · Фрагмент фасада":"3D · Эскиз по фото")),
-        h(Drawing,{key:isRiver?"river":scene,isRiver,scene,camera,change,stop}),
+          h("span",null,isRiver?"3D · Фрагмент фасада":"АБК · 3D-эскиз")),
+        h(Drawing,{isRiver,scene,camera,change,stop}),
+        isOffice(scene)&&h("div",{className:"dv-config",role:"group","aria-label":"Кабинеты на фасаде"},
+          ...officeViews.map((id,i)=>h("button",{type:"button",key:id,"aria-pressed":scene===id,onClick:()=>select(id)},
+            ["Один","Рядом","Объединить"][i]))),
         h("div",{className:"dv-bar"},
           !still&&h("button",{type:"button",className:"dv-orbit","aria-pressed":turning,
             onClick:()=>spin(!turning)},icon(turning?"pause":"spin"),turning?"Стоп":"Облёт"),

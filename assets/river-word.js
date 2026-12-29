@@ -1,3 +1,4 @@
+import {phones as rentalPhones} from "./phones.js";
 // WordprocessingML: two editable A4 sheets. Photographs are optional and always separate from the plan.
 import { publicLink } from "./public-link.js";
 
@@ -138,10 +139,10 @@ function sheets(zone, project, property, images) {
     [field, "__________________________"],
   ];
   const contacts = table([3400,3960,width-7360], [[
-    [ink,paragraph(property.phone,11,white,true,{link:"phone"})],
+    [ink,rentalPhones.map((p,i)=>paragraph(p.label,10,white,true,{link:"phone"+i})).join("")],
     [ink,paragraph(property.email,10,white,false,{link:"mail"})],
     [ink,paragraph("ВКонтакте",10,white,true,{link:"vk",right:true})],
-  ]],190);
+  ]],85);
   return [
     header(1),
     paragraph("Коммерческое предложение",25,ink,true,{after:5}),
@@ -210,7 +211,7 @@ export async function buildProposal({zone, property, project, asset, photos=[]})
     "word/_rels/document.xml.rels":officeLinks([
       ["plan","media/plan.png","image"],
       ...images.map(img=>[img.id,"media/"+img.id+".png","image"]),
-      ["phone","tel:"+property.phone.replace(/[^+0-9]/g,"")],
+      ...rentalPhones.map((p,i)=>["phone"+i,p.tel]),
       ["mail","mailto:"+property.email],
       ["vk",property.vk],
       ["brief",briefUrl],

@@ -1,0 +1,41 @@
+header .bar .rental-head {font-variant-numeric:tabular-nums;line-height:1.12;flex:none}
+header .bar .rental-head a {display:flex;align-items:center;min-height:27px;white-space:nowrap}
+header .bar .rental-head:hover {color:inherit}
+header .bar .rental-head a:hover,.rental-row a:first-child:hover {text-decoration:underline;text-underline-offset:3px}
+.big-phone:has(+.big-phone) {margin-bottom:0}
+.rental-link {display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.rental-rows {background:var(--pale);border-radius:18px;padding:6px 18px}
+.rental-row {display:flex;align-items:center;gap:8px;padding:6px 0}
+.rental-row+.rental-row {border-top:1px solid #2423181c}
+.rental-row :is(a,button) {display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:760;white-space:nowrap}
+.rental-row svg {width:19px;height:19px}
+.rental-row a:first-child {font-size:clamp(16px,4.2vw,21px);letter-spacing:-.025em;gap:9px;margin-right:auto}
+.rental-row a+a,.rental-row button {background:#fff;border-radius:12px;min-width:44px;font-size:14px;padding:0 12px}
+.rental-row a+a:hover,.rental-row button:hover {background:var(--gold)}
+.rental-rows [role=status]:not(:empty) {font-size:14px;line-height:1.5;padding-block:4px}
+.rental-rows input {font-size:16px;max-width:100%}
+.contact-options:has(a:nth-child(4)) {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1vw,17px)}
+.contact-options:has(a:nth-child(4)) a {padding-inline:clamp(14px,1.2vw,24px);gap:clamp(10px,1vw,18px)}
+@media(max-width:1420px) {.contact-options:has(a:nth-child(4)) a>svg:last-child {display:none}}
+@media(max-width:1199px) {.contact-options:has(a:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px) {
+ .contact-options:has(a:nth-child(4)) {grid-template-columns:1fr}
+ .contact-options:has(a:nth-child(4)) a>svg:last-child {display:block}
+ .rental-rows {padding:4px 10px}
+}
+@media(max-width:520px) {
+ header .bar .rental-head {font-size:13px}
+ header .bar .rental-head>svg {display:none}
+ header .bar {gap:10px}
+ .rental-row {gap:5px}
+ .rental-row a+a,.rental-row button {min-width:38px;padding:0 8px;font-size:13px}
+ .rental-row a:first-child {font-size:16px}
+ .rental-row a:first-child svg {display:none}
+}
+@media(max-width:370px) {
+ header .bar {gap:5px}
+ header .bar .rental-head {font-size:12px}
+ header .bar .logo img {max-width:93px}
+ .rental-rows {padding:3px 6px}
+ .rental-row a:first-child {font-size:14px}
+}

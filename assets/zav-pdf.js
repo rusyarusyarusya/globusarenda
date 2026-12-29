@@ -1,3 +1,4 @@
+import {phones as rentalPhones} from "./phones.js";
 // A4 proposal for Zavodskaya. All assets are resolved by the caller, so the
 // same renderer can be used on Pages and in the single-file offline edition.
 import { visit } from "./sales-media.js";
@@ -14,7 +15,6 @@ export async function renderProposal({
   const left = 34, pageWidth = doc.internal.pageSize.getWidth();
   const right = pageWidth-left, width = right-left;
   const site = publicLink(property.id);
-  const phone = "tel:"+property.phone.replace(/[^+0-9]/g,"");
   const email = "mailto:"+property.email;
   const formattedDate = new Date().toLocaleDateString("ru-RU",{
     day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Yekaterinburg"
@@ -78,10 +78,12 @@ export async function renderProposal({
     label(title,left+15,740,14);
     label(property.email,left+15,764,11.5,ink,false);
     hit(left,714,300,69,href);
-    label(property.phone,right-17,741,15,ink,true,"right");
-    hit(right-190,714,190,36,phone);
-    label(property.vk.replace(/^https?:\/\//,""),right-17,764,11,ink,false,"right");
-    hit(right-190,750,190,33,property.vk);
+    rentalPhones.forEach((p,row)=>{
+      label(p.label,right-17,733+row*20,13,ink,true,"right");
+      hit(right-190,717+row*20,190,20,p.tel);
+    });
+    label(property.vk.replace(/^https?:\/\//,""),right-17,772,10.5,ink,false,"right");
+    hit(right-190,757,190,23,property.vk);
   }
 
   function titlePage() {
@@ -123,8 +125,10 @@ export async function renderProposal({
     hit(left,612,width,50,site+"#spaces/east");
     box(left,676,width,108,ink);
     label("По вопросам аренды",left+16,703,11,gold);
-    label(property.phone,left+16,735,20,white);
-    hit(left,676,236,67,phone);
+    rentalPhones.forEach((p,col)=>{
+      label(p.label,left+16+col*170,735,14.5,white);
+      hit(left+10+col*170,714,167,28,p.tel);
+    });
     link(property.email,email,left+16,760,11,white,false);
     link("ВКонтакте",property.vk,left+236,760,11,white);
     label("Яндекс",right-111,723,11,white,true,"right");

@@ -1,3 +1,4 @@
+import {phones as rentalPhones} from "./phones.js";
 // A printable 4:5 card. Render on demand from public data only, without
 // access to enquiry text, attachments or the visitor's current URL.
 import QRCode from "./browser-Mfnuq5tu.js";
@@ -89,9 +90,9 @@ export async function renderCard({id, zone, contacts, asset}) {
   line(note,62,959,34,540,"white");
   rect(62,1007,956,2,1,"#ffffff44");
   line("По вопросам аренды",62,1075,31,750,accent);
-  line(contacts.phone,60,1151,51,800,"white",650);
-  line(contacts.email,62,1213,36,600,"white",650);
-  line(contacts.vk.replace(/^https?:\/\//,""),62,1267,36,600,"white",650);
+  rentalPhones.forEach((p,row)=>line(p.label,60,1134+row*55,46,800,"white",650));
+  line(contacts.email,62,1241,34,600,"white",650);
+  line(contacts.vk.replace(/^https?:\/\//,""),62,1292,34,600,"white",650);
   rect(753,1036,265,265,16,"white");
   c.imageSmoothingEnabled = false;
   c.drawImage(qr,759,1042,253,253);

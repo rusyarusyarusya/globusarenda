@@ -1,3 +1,4 @@
+import {phones as rentalPhones} from "./phones.js";
 import { pptx } from "./slides-CrAfH_Vq.js";
 import { discussion,briefUrl } from "./river-word.js";
 import { publicLink } from "./public-link.js";
@@ -98,8 +99,8 @@ export async function buildSlides({zone,project,property,asset,photos = []}) {
     slide.text("НАДЫМ   /   "+String(deck.length).padStart(2,"0"),730,20,191,26,12,{color:accent,align:"r",bold:true});
     slide.text(title,39,cover ? 75 : 55,882,cover ? 64 : 48,cover ? 46 : 32,dark ? light : head);
     slide.line(39,497,921,497,.9,dark ? "357187" : "B1DCE0");
-    slide.text("Проект ТЦ  ·  "+project.address,39,500,673,28,11,{color:accent,url:project.mapUrl});
-    slide.text(property.phone,710,500,211,28,12,{color:accent,align:"r",bold:true,url:"tel:"+property.phone.replace(/[^+0-9]/g,"")});
+    slide.text("Проект ТЦ  ·  "+project.address,39,500,525,28,11,{color:accent,url:project.mapUrl});
+    rentalPhones.forEach((p,i)=>slide.text(p.label,569+178*i,500,174,28,12,{color:accent,align:"r",bold:true,url:p.tel}));
     return slide;
   }
 
@@ -166,13 +167,13 @@ export async function buildSlides({zone,project,property,asset,photos = []}) {
   contact.text(selection,39,125,563,42,23,{color:sky,bold:true});
   contact.text("Пришлите заполненную таблицу или позвоните нам. Уточним доступность места и обсудим бюджет, сроки и подготовку помещения.",39,174,520,86,18,{color:white});
   const channels = [
-    ["Телефон",property.phone,"tel:"+property.phone.replace(/[^+0-9]/g,"")],
+    ...rentalPhones.map(p=>["Телефон",p.label,p.tel]),
     ["Почта",property.email,"mailto:"+property.email+"?subject="+subject],
     ["ВКонтакте",property.vk.replace(/^https?:\/\//,""),property.vk],
   ];
   channels.forEach(([key,value,link],i)=>{
-    contact.text(key,39,278+i*51,119,38,16,{color:sky,url:link});
-    contact.text(value,165,278+i*51,400,38,21,{...light,url:link});
+    contact.text(key,39,271+i*43,119,38,16,{color:sky,url:link});
+    contact.text(value,165,271+i*43,400,38,21,{...light,url:link});
   });
   contact.image("qr.png","Открыть на сайте",628,114,255,255,url);
   contact.text(zone ? "Открыть выбранную зону" : "Открыть страницу проекта",580,380,350,44,17,{...light,align:"ctr",url});

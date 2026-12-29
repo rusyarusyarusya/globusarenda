@@ -1,3 +1,4 @@
+import {phones as rentalPhones} from "./phones.js";
 // Render locally, including the print QR and fonts. Keep drawings, project
 // photographs and files attached by visitors visibly distinct on every sheet.
 import { jsPDF } from "./jspdf.es.min-B3wgwqTW.js";
@@ -151,10 +152,10 @@ export async function buildPdf({zone, project, property, asset, photos = []}) {
     paragraph("Доступность помещений уточняется. Площади и условия аренды предварительные и подлежат согласованию. Предложение не является публичной офертой.",left,689,inner,9.4,slate,2);
     box(0,721,width,height-721,ink);
     line("Обсудить аренду",left,755,17,white,true);
-    link(property.phone,"tel:"+property.phone.replace(/[^+0-9]/g,""),left,782,12,white);
+    rentalPhones.forEach((p,row)=>link(p.label,p.tel,left,782+row*25,12,white));
     link(property.email,"mailto:"+property.email,left+142,782,11.8,white);
-    line("ВКонтакте",left,809,10,aqua,true);
-    link(property.vk.replace(/^https?:\/\//,""),property.vk,left+68,809,10,white,false);
+    line("ВКонтакте",left+142,809,10,aqua,true);
+    link(property.vk.replace(/^https?:\/\//,""),property.vk,left+204,809,10,white,false);
     line(zone ? (zone.id==="islands"?"Вся зона":"На плане") : "Страница",right-98,778,10,aqua,true,"right");
     line(zone ? zone.area+" м²" : "проекта",right-98,792,10,aqua,true,"right");
     pdf.addImage(qr,"PNG",right-86,739,86,86,"qr","FAST");

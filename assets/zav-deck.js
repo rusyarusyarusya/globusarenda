@@ -1,3 +1,4 @@
+import {phones as rentalPhones} from "./phones.js";
 // PowerPoint uses editable text, tables and vector shapes. All units are
 // points on a 960 × 540 slide. Images keep the full, uncropped frame.
 import QR from "./browser-Mfnuq5tu.js";
@@ -95,7 +96,7 @@ function request(slide,options) {
 
 export async function buildZavDeck({Slide,packSlides},property,options) {
   const web=publicLink(property.id);
-  const telephone="tel:"+property.phone.replace(/[^+0-9]/g,"");
+
   const [kit,brand,map,events,layout]=await Promise.all([
     viewingKit(property,asset),load("brand.png"),QR.toDataURL(property.mapUrl,{width:540,margin:4}),
     eventPhotos(property,load),options?.layout?load("idea-"+options.layout+".png"):null
@@ -241,9 +242,9 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
 
   const contact=create("Договоримся о просмотре","Отдел аренды",ink);
   contact.text("Выберите удобный способ связи. Обсудим время встречи и условия аренды.",39,122,883,34,18,{color:white});
-  [["Телефон",property.phone,telephone],["Почта",property.email,kit.email],
+  [...rentalPhones.map(p=>["Телефон",p.label,p.tel]),["Почта",property.email,kit.email],
     ["ВКонтакте",property.vk.replace(/^https?:\/\//,""),property.vk]].forEach(([name,value,url],i)=>{
-    const y=191+i*83;
+    const y=166+i*69;
     contact.text(name,40,y,473,21,13,highlight);
     contact.text(value,39,y+21,517,42,26,{...bold,color:white,url});
   });
@@ -257,9 +258,9 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
     slide.line(38,494,922,494,.75,slide.bg===ink?"656761":slide.bg===gold?"BA9211":"CBCBC3");
     slide.text(property.address,38,499,330,33,12,{bold:true,color:fg,url:property.mapUrl});
     if(i===0)slide.text(date,375,499,185,33,12,{color:fg});
-    if(slide===route)slide.text("Пунктир — путь к зоне 1",375,499,211,33,12,muted);
-    slide.text(property.phone,587,499,216,33,12,{bold:true,align:"r",color:fg,url:telephone});
-    slide.text(number(i+1)+"  /  "+number(deck.length),826,499,96,33,12,{bold:true,align:"r",color:fg});
+    if(slide===route)slide.text("Пунктир — путь к зоне 1",367,499,170,33,11,muted);
+    rentalPhones.forEach((p,col)=>slide.text(p.label,540+151*col,499,147,33,11.5,{bold:true,align:"r",color:fg,url:p.tel}));
+    slide.text(number(i+1)+"  /  "+number(deck.length),846,499,76,33,12,{bold:true,align:"r",color:fg});
   });
   return packSlides(deck,media);
 }

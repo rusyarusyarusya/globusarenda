@@ -1,3 +1,4 @@
+import {phones as rentalPhones} from "./phones.js";
 import {jsPDF} from "./jspdf.es.min-B3wgwqTW.js";
 import QR from "./browser-Mfnuq5tu.js";
 import {publicLink} from "./public-link.js";
@@ -60,7 +61,7 @@ export async function comparison(rooms,contacts,asset){
    for(let y=top+65;y<=700;y+=32)pdf.setLineWidth(.6).setDrawColor("#d7dcd9").line(30,y,565,y);
  }
  box(30,729,535,52,"#ffcf31",10);
- link(contacts.phone,"tel:"+contacts.phone.replace(/[^+0-9]/g,""),46,759,125);
+ rentalPhones.forEach((p,i)=>link(p.label,p.tel,46,749+19*i,128));
  link(contacts.email,"mailto:"+contacts.email,188,759,185);
  link("Группа ВКонтакте",contacts.vk,428,759,120);
  line("Доступность, площадь и стоимость уточняются. Предложение не является публичной офертой.",30,804,9,muted,"normal");

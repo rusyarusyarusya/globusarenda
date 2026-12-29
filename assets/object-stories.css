@@ -151,3 +151,37 @@ dialog.gl-modal:has(.sv-model-dialog) .gl-modal-title button {color:#161a1e}
 @media(prefers-reduced-motion:reduce) {
   .sv-frame-tools .sv-orbit {display:none}
 }
+
+.mag-cover {margin:0;min-width:0}
+.mag-cover .sv-illustration {display:block;border-radius:clamp(18px,2.1vw,32px);overflow:hidden;background:#34598b;box-shadow:0 16px 35px #48281218}
+.mag-cover .sv-illustration img {display:block;height:auto;aspect-ratio:1.5;max-height:none;object-fit:cover}
+.mag-cover .sv-illustration span {bottom:5%;left:4%;padding:11px 16px;gap:8px;font-size:clamp(14px,1.1vw,18px);background:#fffcf6}
+.mag-cover .sv-illustration span svg {width:18px;height:18px}
+.mag-cover figcaption {margin:10px 2px 0;color:var(--project-muted);font-size:clamp(12px,.94vw,15px);font-weight:570;text-align:right;position:relative}
+.project-card[data-kind="magnum"] .project-thumb img {width:100%;object-fit:cover;aspect-ratio:1.55}
+.project-tabs [data-stage="leasing"]:not([aria-current]) small {background:#ddf6eb;color:#105944}
+.sv-story[data-kind="magnum"] .gl-tiles[data-mode="renders"] img {object-fit:contain}
+.sv-story[data-kind="magnum"] .gl-gallery-head p {text-wrap:pretty}
+@media (hover:hover) {.mag-cover .sv-illustration:hover img {transform:scale(1.025)}}
+@media (max-width:620px) {
+  .sv-story[data-kind="magnum"] .gl-tiles {grid-template-columns:1fr}
+  .sv-story[data-kind="magnum"] .gl-tiles button>span {display:flex;font-size:17px;padding:44px 15px 16px}
+  .sv-story[data-kind="magnum"] .gl-tiles button>span svg {display:block}
+  .mag-cover figcaption {text-align:left}
+}
+.mag-cover .sv-illustration > img {margin:0}
+.sv-story[data-kind="magnum"] .sv-address {justify-content:flex-start;margin-top:10px}
+.sv-story[data-kind="magnum"] .future-copy p {margin-top:10px}
+@media (max-width:820px) {
+ .sv-story[data-kind="magnum"] .future-hero>.wrap {gap:0;padding-block:22px}
+ .sv-story[data-kind="magnum"] .future-copy {display:contents}
+ .sv-story[data-kind="magnum"] .future-copy h1 {margin:12px 0 0}
+ .sv-story[data-kind="magnum"] .sv-address {margin-top:2px}
+ .sv-story[data-kind="magnum"] .mag-cover {grid-row:4;margin:6px 0 4px}
+ .mag-cover .sv-illustration img {aspect-ratio:1.88;object-position:50% 30%}
+ .mag-cover figcaption {margin:6px 0 0;font-size:12px}
+ .sv-story[data-kind="magnum"] .future-actions {gap:6px 13px}
+ .sv-story[data-kind="magnum"] .mag-routes {order:1;gap:0 14px;margin:10px 0 0;border-top:1px solid #49220e2b;padding-top:8px}
+ .sv-story[data-kind="magnum"] .future-actions .btn {font-size:14px;padding-inline:14px}
+ .sv-story[data-kind="magnum"] .sv-jump {font-size:14px;gap:6px}
+}

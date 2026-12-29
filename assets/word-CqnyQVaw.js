@@ -99,7 +99,7 @@ async function mw(property, answers) {
         Q(X("Предложите ставку и удобный срок. Размер платежей и дату передачи согласуем вместе.",10.5))
       ],paper,12,13)
     ]),
-    aw(13),Q(X("Две зоны на плане",14,true),7),
+    aw(13),Q(X("Примерный план помещений",14,true),7),
     plan,aw(13),brandContact(),aw(10),footer()
   ];
 
@@ -237,7 +237,7 @@ function wordLocationPlan(property) {
   return new ic({
     type:"png",data:canvas.toDataURL("image/png"),
     transformation:{width,height:Math.round(width*l.height/l.width)},
-    altText:{name:"План помещений",title:"Схема без масштаба",description:
+    altText:{name:"Примерный план помещений",title:"Примерный план без масштаба",description:
       "Пунктир ведёт от общего входа к зоне 1 между «Тундрой» и «Монеткой». Зона 2 справа от «Монетки». Доступность и вход уточните до просмотра."}
   });
 }

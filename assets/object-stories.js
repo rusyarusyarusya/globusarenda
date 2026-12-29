@@ -68,7 +68,7 @@ export function createStories({React, asset, Brief, Gallery, Cards, Inquiry, Mod
   function Handouts({project,auto,property,zone}) {
     return h("section",{id:"project-"+project.id+"/proposal",className:"wrap sv-files"},
       h("div",null,h("h2",null,"Материалы для аренды"),
-        h("p",null,auto?"Впишите габариты автомобиля в лист для обсуждения. На просмотре проверьте ширину ворот и место для разворота.":"План с площадями по эскизу. На второй странице PDF можно заполнить бланк условий.")),
+        h("p",null,auto?"Впишите габариты автомобиля в лист для обсуждения. На просмотре проверьте ширину ворот и место для разворота.":"В КП есть виды фасада и примерный план. На второй странице PDF можно заполнить бланк условий.")),
       h("div",{className:"sv-file-actions"},
         [["pdf","КП в PDF"],["pptx","PowerPoint"]].map(([ext,name])=>h("a",{key:ext,href:asset("Globus-"+project.id+"."+ext),
           download:"Глобус-"+(auto?"автосервис":"Магнум-1")+"."+ext},name,icon("download"))),
@@ -90,7 +90,7 @@ export function createStories({React, asset, Brief, Gallery, Cards, Inquiry, Mod
       window.addEventListener("hashchange",sync);
       return ()=>window.removeEventListener("hashchange",sync);
     },[base]);
-    const draft=zone?{...project,subject:project.subject+", "+zone.name.toLowerCase()+" ("+zone.area+" м² по эскизу)"}:project;
+    const draft=zone?{...project,subject:project.subject+", "+zone.name.toLowerCase()+" ("+zone.area+" м² на примерном плане)"}:project;
     const select=next=>{
       choose(next);
       if(location.hash.startsWith(base+"/plan") || (next && location.hash===base)) history.replaceState(history.state,"",base+"/plan"+(next?"/"+next.area:""));
@@ -107,14 +107,16 @@ export function createStories({React, asset, Brief, Gallery, Cards, Inquiry, Mod
             project.mapUrl&&h("div",{className:"mag-routes"},[["auto","На машине"],["pd","Пешком"],["mt","На транспорте"]].map(([mode,label])=>h("a",{key:mode,href:"https://yandex.ru/maps/?rtext=~"+encodeURIComponent(project.address)+"&rtt="+mode,rel:"noreferrer",target:"_blank"},label,icon("send"))), h("a",{target:"_blank",rel:"noreferrer",href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(project.address)},"Google Карты",icon("send"))),
             h("p",null,project.intro),
             h("div",{className:"future-actions"},
-              h("a",{className:"btn primary",href:base+"/contacts"},"Связаться",icon("send")),
+              h("a",{className:"btn primary",href:base+"/contacts"},auto?"Связаться":"Обсудить аренду",icon("send")),
               h("a",{className:"sv-jump",href:base+(auto?"/facade":"/plan")},icon(auto?"rotate":"grid"),auto?"Рассмотреть в 3D":"План и 3D-тур")),
             h("div",{className:"sv-quick"},
               h("a",{href:base+"/proposal"},icon("download"),"КП и презентация"),
               h("a",{href:base+"/about"},"О проекте",icon("right")))),
-          auto?h(ServiceViews):h("a",{href:base+"/plan",className:"sv-illustration","aria-label":"Открыть план Магнума 1"},
-            h("img",{src:asset(project.art),alt:"План двух помещений «Магнума 1» в объёме"}),
-            h("span",null,"Эскиз",h("b",null,"·"),"Выбрать зал",icon("right"))))),
+          auto?h(ServiceViews):h("figure",{className:"mag-cover"},
+            h("a",{href:base+"/gallery",className:"sv-illustration","aria-label":"Открыть галерею Магнума 1"},
+              h("img",{src:asset(project.art),width:1536,height:1024,fetchPriority:"high",alt:"Два входа под арочными козырьками «Магнум» на Набережной, 22А"}),
+              h("span",null,icon("camera"),"Галерея",icon("right"))),
+            h("figcaption",null,"По панораме Яндекс Карт, 2025 · ИИ-ретушь")))),
       aboutOpen&&h(About,{project}),
       !auto&&h(Magnum,{selected:zone,onSelect:select}),
       h(Handouts,{project,auto,property,zone}),

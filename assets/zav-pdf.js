@@ -134,7 +134,7 @@ export async function renderProposal({
   }
 
   function floorPage() {
-    heading("Две зоны на плане");
+    heading("Примерный план помещений");
     const top=167;
     doc.saveGraphicsState();
     doc.setLineCap("square");
@@ -146,7 +146,7 @@ export async function renderProposal({
     });
     doc.restoreGraphicsState();
     hit(left,top,width,158,site+"#spaces");
-    link("Открыть схему на сайте",site+"#spaces",left,350);
+    link("Открыть примерный план",site+"#spaces",left,350);
     link("Маршрут на машине",routes.drive,left+186,350);
     link("Пройти пешком",routes.walk,left+376,350);
 

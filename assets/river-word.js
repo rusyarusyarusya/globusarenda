@@ -162,15 +162,15 @@ function sheets(zone, project, property, images) {
     contacts,
     paragraph("Информация носит предварительный характер и не является публичной офертой. Площадь, сроки и условия аренды определяются по соглашению сторон.",9,slate,false,{before:10}),
     header(2),
-    paragraph("План первого этажа",25,ink,true,{after:5}),
+    paragraph("Примерный план первого этажа",25,ink,true,{after:5}),
     paragraph(project.name+"    /    Проектная схема",12,teal,true,{after:4}),
-    diagram("Проектная схема первого этажа. "+selected),
+    diagram("Примерный план первого этажа. "+selected),
     table([width],[[[mist,paragraph(selected,15,ink,true,{after:4})+
       paragraph(zone?.description || "Главный вход со стороны Набережной ведёт в холл. Слева расположено кафе, справа — большой торговый зал.",11,slate)]]],220),
     paragraph(title,15,ink,true,{before:15,after:4}),
     paragraph(tip,11,slate,false,{after:10}),
     paragraph("Открыть адрес на Яндекс Картах",11,teal,true,{link:"map",after:4}),
-    paragraph(zone ? "Показать выбранную зону на плане" : "Посмотреть проект на сайте",11,teal,true,{link:"site",after:10}),
+    paragraph(zone ? "Показать зону на примерном плане" : "Открыть примерный план на сайте",11,teal,true,{link:"site",after:10}),
     contacts,
     paragraph("План отражает проектное решение. Фактические границы и площади уточняются перед заключением договора. Наличие зоны на схеме не гарантирует её доступность.",9,slate,false,{before:10}),
     ...images.map(({id,title,caption,width,height},index)=>
@@ -214,7 +214,7 @@ export async function buildProposal({zone, property, project, asset, photos=[]})
       ["mail","mailto:"+property.email],
       ["vk",property.vk],
       ["brief",briefUrl],
-      ["site",publicLink(project.id,zone)],
+      ["site",publicLink(project.id,zone)+(zone?"":"/plan")],
       ["map",project.mapUrl || "https://yandex.ru/maps/?text="+encodeURIComponent(project.address)],
     ]),
   });

@@ -74,7 +74,7 @@ dialog.pick-modal {color:#191d1b;background:#fff;width:min(1060px,96vw);border:n
 .pick-modal .pick-card .choose-brief {align-self:flex-start}
 .pick-modal .pick-controls a:hover,.pick-modal .pick-links a:hover {background:none}
 .pick-modal .pick-head span {font-size:13px}
-.project-strip .project-tabs > a[data-kind="magnum"]:not([aria-current]) i {background:#c57031}
+.project-strip .project-tabs > a[data-stage="leasing"]:not([aria-current]) i {background:#128260}
 .project-strip .project-tabs > a[data-kind="river"]:not([aria-current]) i {background:#188595}
 .project-strip .project-tabs > a[data-kind="abk"]:not([aria-current]) i {background:#205bbc}
 .documents>.choose-brief {margin:-4px 0 18px 0;background:#fff1b8}
@@ -115,15 +115,13 @@ dialog.pick-modal {color:#191d1b;background:#fff;width:min(1060px,96vw);border:n
 @media(max-width:360px){.gl-model button.river-tour svg{display:none}.gl-model .gl-tools button.river-tour{font-size:12px;padding-inline:8px}.gl-model .gl-tools button:not(.river-tour){width:38px}}
 @media(max-height:500px){.pick-modal .pick-bar small{display:none}.gl-large.look .look-stage {height:46dvh}.look-tools{padding:2px 8px}.gl-large.look figcaption{min-height:40px;max-height:20dvh}}
 .future-copy .future-actions .choose-brief {padding-inline:16px;background:#ffffffb8;color:var(--project-ink);font-weight:770;min-height:46px;font-size:14px}
-.upcoming-page[data-kind=magnum] .sv-illustration {padding-bottom:30px}
-.upcoming-page[data-kind=magnum] .sv-illustration span {bottom:0;font-size:clamp(14px,1.25vw,20px)}
 [data-kind=abk] .gl-gallery, [data-kind=magnum] .gl-gallery {margin:clamp(34px,4vw,68px) auto}
 :is([data-kind=magnum],[data-kind=abk]) .gl-gallery .gl-heading h2 {color:var(--project-ink)}
 :is([data-kind=magnum],[data-kind=abk]) .gl-tiles[data-mode=renders] button {background:var(--project-panel);padding:8px 8px 45px}
 :is([data-kind=magnum],[data-kind=abk]) .gl-tiles[data-mode=renders] button>span {background:none;color:var(--project-ink);padding:13px 16px}
 :is([data-kind=magnum],[data-kind=abk]) .gl-tiles[data-mode=renders] img {object-fit:contain;aspect-ratio:1.55}
 .look[data-image^="abk-"] .look-stage {background:#e8f4ff}
-.look[data-image^="magnum-"] .look-stage {background:#ffebdd}
+.look[data-image^="magnum-"][data-image$=".png"] .look-stage {background:#ffebdd}
 @media(max-width:650px){:is([data-kind=abk],[data-kind=magnum]) .gl-tiles[data-mode=renders] {grid-template-columns:1fr}
 :is([data-kind=abk],[data-kind=magnum]) .gl-tiles[data-mode=renders] button:nth-child(n){grid-column:auto}
 .sv-story[data-kind=auto] .gl-tiles button:nth-child(n+6){grid-column:span 2}
@@ -145,4 +143,24 @@ dialog.pick-modal {color:#191d1b;background:#fff;width:min(1060px,96vw);border:n
  .pick-links .pick-go svg {display:none}
  .pick-modal .pick-bar {row-gap:3px}
  .pick-modal .pick-back {min-height:30px}
+}
+
+/* Постоянное уточнение для обычной, полноэкранной и резервной схем. */
+.plan-title:has(.plan-kind) {width:100%;max-width:100%;justify-content:flex-end;gap:clamp(6px,1vw,16px)}
+.plan-title .plan-kind {margin-right:auto;pointer-events:none;color:#473105;font-size:13px;font-weight:740;padding:6px 11px;line-height:1.25;border-radius:14px;background:#fff9e3e8;text-align:center;text-wrap:balance}
+.plan-title:has(.plan-kind) :is(.switch,.view-toggle) {flex-shrink:0}
+@media (min-width:901px) and (max-width:1260px) {
+ .plan-title:has(.plan-kind) .switch svg {display:none}
+ .plan-title:has(.plan-kind) .switch button {padding-inline:10px}
+}
+@media (max-width:1070px) {
+ .plan-title .plan-kind {font-size:12px;padding-inline:8px}
+}
+@media (max-width:451px), (min-width:721px) and (max-width:800px), (min-width:901px) and (max-width:995px) {
+ .plan-title .plan-kind {border-radius:11px;padding:5px 7px;font-size:11px}
+ .plan-title:has(.plan-kind) .switch button {padding-inline:8px}
+}
+@media (max-width:379px) {
+ .plan-title:has(.plan-kind) .view-toggle {width:40px;padding:0}
+ .plan-title:has(.plan-kind) .view-toggle span {display:none}
 }

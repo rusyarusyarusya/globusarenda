@@ -111,14 +111,14 @@ export async function buildSlides({zone,project,property,asset,photos = []}) {
   cover.text(zone ? zone.area+" м²" : "Первый этаж",57,261,256,48,31,head);
   cover.text(zone?.description || "Откройте план, чтобы сравнить залы и выбрать место для вашего бизнеса.",40,315,243,104,16,body);
   cover.box(40,436,234,40,teal);
-  cover.text("Открыть план на сайте",40,436,234,40,16,{...light,align:"ctr",url:zone?url:url+"/plan"});
+  cover.text("Открыть примерный план",40,436,234,40,15,{...light,align:"ctr",url:zone?url:url+"/plan"});
   cover.text("3D по проекту",634,449,287,28,13,{color:teal,align:"r"});
 
   const routes = create("Входы и подъезд к зданию",navy);
   routes.image("night.png","3D по проекту. Вечерний вид",329,99,631,378.6,url);
   [
     ["Вход с Набережной","Вход ведёт в общий холл. По проекту слева расположено кафе, справа — магазин."],
-    ["Парковка и транспорт","На плане участка две парковки на 20 и 7 мест. На Набережной отмечена остановка."],
+    ["Парковка и транспорт","По проекту две парковки на 20 и 7 мест. На Набережной отмечена остановка."],
     ["Разгрузка","Со стороны двора проектом предусмотрен навес для разгрузки."]
   ].forEach(([title,info],i)=>{
     const y = 126+i*117;
@@ -128,8 +128,8 @@ export async function buildSlides({zone,project,property,asset,photos = []}) {
   });
   routes.text("3D по проекту  /  вечерний вид",556,449,365,28,13,{color:sky,align:"r"});
 
-  const map = create("План первого этажа");
-  map.image("plan.png","Проект первого этажа",39,108,540,375,url);
+  const map = create("Примерный план первого этажа");
+  map.image("plan.png","Примерный план первого этажа",39,108,540,375,zone?url:url+"/plan");
   map.text("Проектные площади",608,110,305,34,20,head);
   plan.labels.forEach(({id,name,area},i)=>{
     const active = id===zone?.id, y = 153+i*41;

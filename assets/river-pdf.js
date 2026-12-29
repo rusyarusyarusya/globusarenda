@@ -187,23 +187,23 @@ export async function buildPdf({zone, project, property, asset, photos = []}) {
   box(left+15,626,203,27,teal,6);
   line("Лист для обсуждения · PDF",left+116.5,643,11,white,true,"center");
   pdf.link(left+15,626,203,27,{url:briefUrl});
-  link(zone?"Показать на плане":"Сравнить помещения",zone?pageUrl:pageUrl+"/plan",left+243,643,11);
+  link(zone?"Показать на примерном плане":"Открыть примерный план",zone?pageUrl:pageUrl+"/plan",left+243,643,11);
   footer();
 
   pdf.addPage();
   header(2,project.name);
-  line("План первого этажа",left,116,30,ink,true);
+  line("Примерный план первого этажа",left,116,28,ink,true);
   if (zone) {
     pdf.setDrawColor(coral).setLineWidth(1.5).rect(left+1,132,10,10);
     line(label+" по проекту",left+20,142,11.5,coral,true);
   } else {
-    line("Схема расположения помещений по проекту",left,142,11.5,teal,true);
+    line("Границы и площади уточним перед заключением договора.",left,142,11.5,teal,true);
   }
   pdf.addImage(plan,"PNG",left,161,inner,inner/1.44,"plan","FAST");
   pdf.link(left,161,inner,inner/1.44,{url:zone?pageUrl:pageUrl+"/plan"});
   line("Вход и подъезд",left,557,15,ink,true);
   paragraph("Вход с Набережной ведёт в холл. Слева по проекту кафе, справа — зал магазина. Во дворе предусмотрен навес для разгрузки.",left,579,inner,11.3,slate);
-  paragraph("На плане участка обозначены две парковки на 20 и 7 машин. На Набережной отмечена остановка общественного транспорта.",left,617,inner,11.3,slate);
+  paragraph("По проекту на участке две парковки на 20 и 7 машин. На Набережной отмечена остановка общественного транспорта.",left,617,inner,11.3,slate);
   link("Открыть адрес на Яндекс Картах",project.mapUrl,left,662,10.8);
   link("Посмотреть 3D-модель",publicLink(project.id),right-128,662,10.8);
   footer();

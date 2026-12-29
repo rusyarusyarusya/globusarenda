@@ -21,7 +21,7 @@ export function createFit({React}){
     const k=Math.min(264/W,202/H),rw=k*W,rh=k*H;
     const left=28+(264-rw)/2,top=26;
     const message=!valid?"Введите размеры от 0,01 до 99,99 м с точностью до сантиметра."
-      :fits?"В пределах зала по плану"
+      :fits?"В пределах зала на примерном плане"
       :d<=W&&w<=H?"Попробуйте повернуть на 90°."
       :"Прямоугольник выходит за границы зала.";
     // Work in the local SVG coordinate system, including on a resized mobile screen.
@@ -63,7 +63,7 @@ export function createFit({React}){
     for(let t=100;t<W;t+=100)grid.push(h("path",{key:"x"+t,d:"M"+(t*k)+" 0v"+rh}));
     for(let t=100;t<H;t+=100)grid.push(h("path",{key:"y"+t,d:"M0 "+(t*k)+"h"+rw}));
     return h("details",{className:"room-fit"},
-      h("summary",null,h("span",null,"Примерить оборудование",h("small",null,"Зал по проекту · "+size)),
+      h("summary",null,h("span",null,"Примерить оборудование",h("small",null,"Примерный план · "+size)),
         h("svg",{width:18,height:18,viewBox:"0 0 20 20","aria-hidden":true},h("path",{d:"M4 7l6 6 6-6",stroke:"currentColor",strokeWidth:2,fill:"none"}))),
       h("div",{className:"fit-panel"},
         h("div",{className:"fit-fields"},...controls),

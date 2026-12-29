@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1000" width="1440" height="1000" role="img" aria-labelledby="map-title map-desc">
-<title id="map-title">Globus на Набережной. Проект первого этажа</title>
+<title id="map-title">Globus на Набережной. Примерный план первого этажа</title>
 <desc id="map-desc">Главный вход со стороны улицы Набережной имени Оруджева ведёт в холл. Слева кафе, справа зал сетевого магазина. Дальше вдоль холла три торговых зала и зона островной торговли.</desc>
 <defs>
 <pattern id="plan-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="8" r="1.2" fill="#c5dadf"/></pattern>
@@ -125,7 +125,7 @@
 <text x="898" y="921" font-size="25" font-weight="700" text-anchor="middle" fill="#ffffff" letter-spacing="-0.80" >Главный вход</text>
 <text x="97" y="924" font-size="20" font-weight="700" text-anchor="start" fill="#496873" letter-spacing="1.40" >УЛ. НАБЕРЕЖНАЯ ИМ. ОРУДЖЕВА</text>
 <text x="85" y="100" font-size="48" font-weight="700" text-anchor="start" fill="#073f57" letter-spacing="-1.54" >1-й этаж</text>
-<text x="85" y="137" font-size="23" font-weight="500" text-anchor="start" fill="#496873" letter-spacing="0.00" >Проектная схема</text>
+<text x="85" y="137" font-size="23" font-weight="500" text-anchor="start" fill="#496873" letter-spacing="0.00" >Примерный план</text>
 <rect x="86" y="170" width="23" height="23" rx="6" fill="#73c9b0" />
 <text x="126" y="190" font-size="23" font-weight="650" text-anchor="start" fill="#194e60" letter-spacing="-0.74" >Кафе</text>
 <rect x="86" y="214" width="23" height="23" rx="6" fill="#78c1e3" />

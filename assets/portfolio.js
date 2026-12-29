@@ -49,16 +49,16 @@ export function createPortfolio({ React,saveFile,createElement: h, Art, asset, A
   function Card({ item }) {
     const current = item.id === "globus";
     return h("a", {
-      href: href(item.id) + (current || item.id==="abk" ? "" : "/about"),
+      href: href(item.id) + (current || item.id==="abk" || item.kind==="magnum" ? "" : "/about"),
       className: current ? "project-card current-centre" : "project-card",
       "data-kind": item.kind,
       "data-stage": item.stage,
     },
     h("div", { className: "project-thumb" }, h(Artwork, { project: item, thumbnail: true })),
     h("div", null,
-      h("span", null, item.stage === "open" ? "Торговый центр · Открыт" : item.id==="abk" ? "Офисы · Центр Надыма" : item.stage === "planned" ? "Эскиз · В планах" : item.kind==="auto"?"Два здания · 3D":item.kind==="magnum"?"Два помещения · По эскизу":"Шесть зон · По проекту"),
+      h("span", null, item.stage === "open" ? "Торговый центр · Открыт" : item.id==="abk" ? "Офисы · Центр Надыма" : item.stage === "planned" ? "Эскиз · В планах" : item.kind==="auto"?"Два здания · 3D":item.kind==="magnum"?"Свободно рядом с Ozon":"Шесть зон · По проекту"),
       h("h3", null, item.name),
-      h("strong", null, current ? "Посмотреть помещения " : item.id==="abk" ? "Подобрать офис " : "О проекте ", h(Arrow, { "aria-hidden": true })),
+      h("strong", null, current ? "Посмотреть помещения " : item.kind==="magnum" ? "Условия аренды " : item.id==="abk" ? "Подобрать офис " : "О проекте ", h(Arrow, { "aria-hidden": true })),
     ));
   }
 
@@ -69,7 +69,7 @@ export function createPortfolio({ React,saveFile,createElement: h, Art, asset, A
       id: project ? href(project.id).slice(1) + "/projects" : "projects",
     },
     h("div", { className: "section-head" },
-      h("h2", null, project ? "Другие объекты" : "Будущие проекты"),
+      h("h2", null, project ? "Другие объекты" : "Другие объекты в Надыме"),
       h("a", {
         className: "project-guide",
         href: asset("Globus-catalog.pdf"),

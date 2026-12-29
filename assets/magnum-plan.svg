@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title desc">
-  <title id="title">«Магнум 1». Расположение помещений</title>
-  <desc id="desc">Эскиз без масштаба. Слева помещение 80 м², в центре 30 м², справа Ozon 30 м². У первых двух помещений обозначены входы со стороны фасада. В задней части показан санузел.</desc>
+  <title id="title">«Магнум 1». Примерный план помещений</title>
+  <desc id="desc">Эскиз без масштаба. Слева помещение 80 м², в центре 30 м², справа работает пункт выдачи Ozon. У первых двух помещений обозначены входы со стороны фасада. В задней части показан санузел.</desc>
   <defs>
     <pattern id="dots" patternUnits="userSpaceOnUse" width="28" height="28">
       <circle cx="14" cy="14" r="1.55" fill="#E7D5C4"/>
@@ -12,6 +12,7 @@
   <rect width="1440" height="960" fill="#FFF8F0"/>
   <rect width="1440" height="960" fill="url(#dots)"/>
   <g font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" fill="#49220E" stroke-linejoin="round">
+    <text x="80" y="88" font-size="43" text-anchor="start" fill="#6B4533">Примерный план</text>
     <rect x="69" y="140" width="1302" height="660" fill="#ECDAC8" rx="8"/>
     <rect x="80" y="132" width="1280" height="640" fill="#FAF5EF"/>
     <rect x="80" y="132" width="1016" height="188" fill="url(#hatch)"/>
@@ -31,7 +32,7 @@
       <rect x="1096" y="132" width="264" height="640" fill="#C5DCEB"/>
       <path d="M1228 309L1270 331V379L1228 401L1186 379V331ZM1186 331L1228 354L1270 331M1228 354V401M1207 320L1249 342V361" fill="none" stroke="#234661" stroke-width="7"/>
       <text x="1228" y="484" font-size="62">Ozon</text>
-      <text x="1228" y="561" font-size="55">30 м²</text>
+      <text x="1228" y="561" font-size="30">Пункт выдачи</text>
     </g>
     <rect x="612" y="132" width="167" height="91" fill="#EEE6DB" stroke="#473126" stroke-width="10"/>
     <path d="M696 132V74H740" stroke="#6B4533" stroke-width="5" fill="none"/>

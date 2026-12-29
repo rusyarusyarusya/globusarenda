@@ -1,9 +1,9 @@
 // Sketch dimensions in drawing units. They are not construction measurements.
 export const rooms = [
-  { area: "80", name: "Помещение слева", code: "01", x: 0, width: 640, entrance: 451,
-    text: "Первый вход слева на фасаде. Прямоугольный зал занимает левую часть здания." },
-  { area: "30", name: "Помещение в центре", code: "02", x: 640, width: 376, entrance: 877,
-    text: "Второй вход на фасаде. Зал расположен между большим помещением и пунктом Ozon." },
+  { area: "80", name: "Зона слева", code: "01", x: 0, width: 640, entrance: 451,
+    text: "На схеме это самая большая зона свободной части здания. Вход с улицы под левым козырьком." },
+  { area: "30", name: "Центральная зона", code: "02", x: 640, width: 376, entrance: 877,
+    text: "Эта зона ближе всего к пункту выдачи Ozon. На плане вход показан под вторым козырьком." },
 ];
 const overview=[18,640,320,1,.65];
 // angle, optical centre, scale, pitch. Moving the camera never changes the enquiry.
@@ -12,7 +12,7 @@ const tour=[
   ["Два входа с фасада", [0,643,481,1.53,.70]],
   ["Зал слева · 80 м²", [16,319,460,1.69,.64]],
   ["Центр · 30 м²", [-19,814,457,1.79,.64]],
-  ["Справа — пункт Ozon", [-18,...overview.slice(1)]],
+  ["Справа работает Ozon", [-18,...overview.slice(1)]],
 ];
 const glyphs = {
   play:"M7 4L20 12 7 20Z", pause:"M8 5v14M16 5v14",
@@ -116,7 +116,15 @@ function drawCutaway(h,p,angle,stop,active) {
     const start=x<1000?187:12;
     wall(x,start,16,640-start,61);
   }
-  const edge = (x,w) => wall(x,624,w,16,32);
+  const edge = (x,w) => {
+    wall(x,624,w,16,32);
+    block(x,640,w,4,0,26,"#3769a5","#174680","#112c55");
+    for(let i=x+12;i+64<x+w;i+=82){
+      block(i,628,68,8,32,76,"#f3f8ff","#8bafc8","#386080");
+      line(p(i+4,637,63),p(i+64,637,63),"#f2f8fb",3);
+      line(p(i+3,637,34),p(i+3,637,77),"#fff",3);
+    }
+  };
   edge(0,405);
   edge(497,334);
   edge(923,357);
@@ -130,8 +138,20 @@ function drawCutaway(h,p,angle,stop,active) {
     polygon([p(x-37,637,15),p(x-37,637,49),p(x+6,637,85),p(x+36,637,85)],"#eef7ff59");
     line(p(x,638,0),p(x,638,86),"#66381f",4);
     for(const i of [-7,7]) line(p(x+i,639,28),p(x+i,639,57),"#fff1d6",3);
-    block(x-56,619,112,38,95,101,"#e99556","#a95327","#874424");
-    line(p(x-43,657,95),p(x+43,657,95),"#ffe4a3",3);
+    // Blue rails and curved purple canopies follow the street-facing elevations.
+    for(const side of [-57,57]) {
+      line(p(x+side,664,-10),p(x+side,664,96),"#174680",5);
+      line(p(x+side,640,28),p(x+side,664,28),"#185a99",4);
+    }
+    const arch = Array.from({length:19},(_,i)=>[x-68*Math.cos(i*Math.PI/18),96+38*Math.sin(i*Math.PI/18)]);
+    for(let i=1;i<arch.length;i++){
+      const [a,za]=arch[i-1], [b,zb]=arch[i];
+      polygon([p(a,618,za),p(b,618,zb),p(b,670,zb),p(a,670,za)],i<7?"#8194ad":i<13?"#e3e7ea":"#acb8c6");
+    }
+    const rim=arch.map(([a,z])=>p(a,670,z));
+    polygon(rim,"#4a2667");
+    layers.push(h("polyline",{points:points(rim),stroke:"#f4f3ed",strokeWidth:4,fill:"none"}));
+    line(p(x-46,671,99),p(x+46,671,99),"#f3c74c",3);
     flat(x-40,645,80,14,"#4c3930",1);
     if ((stop===1||stop===2) && focus.entrance!==x) continue;
     const tip = p(x,716,-27);
@@ -155,7 +175,7 @@ function drawCutaway(h,p,angle,stop,active) {
   if(stop===null || stop===3){
     const [x,y] = p(1148,356);
     title([x,y-30],"Ozon",53,"#234661");
-    title([x,y+31],"30 м²",43,"#234661");
+    title([x,y+31],"Пункт выдачи",30,"#234661");
   }
   return h("g",{"aria-hidden":true,pointerEvents:"none"},...layers);
 }
@@ -251,7 +271,7 @@ export function createMagnum({React,asset}) {
     const back=()=>go(((stop??0)+tour.length-1)%tour.length);
     const next=()=>go(((stop??-1)+1)%tour.length);
     const guide = h("div",{className:"mag-guide","data-active":touring,"data-playing":playing,
-      role:"group","aria-label":"3D-тур по эскизу",
+      role:"group","aria-label":"3D-тур по примерному плану",
       onKeyDown:e=>{
         if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
           e.preventDefault();
@@ -300,25 +320,25 @@ export function createMagnum({React,asset}) {
         onPointerUp:()=>drag.current=null,onPointerCancel:()=>drag.current=null,
       },h("div",{className:"mag-scene",key:String(model),style:{width:(100*zoom)+"%"}},
         !model && h("img",{src:plan,alt:"",draggable:false}),
-        h("svg",{viewBox:"0 0 1440 960",role:"group","aria-label":"Планировка. Два входа с фасада. Справа пункт Ozon площадью 30 м². Санузел в задней части здания."},
+        h("svg",{viewBox:"0 0 1440 960",role:"group","aria-label":"Примерный план. Два входа с фасада. Справа работает пункт выдачи Ozon. Санузел в задней части здания."},
           model && drawCutaway(h,p,angle,stop,active),rooms.map(hit)))),
       guide,
-      h("div",{className:"mag-caption"},h("span",null,model?"Объёмный эскиз":"Эскиз без масштаба"),
-        h("a",{href:plan,download:"Магнум-1-план.svg"},icon("download"),"План SVG")));
+      h("div",{className:"mag-caption"},h("span",null,model?"Примерный план":"Без масштаба"),
+        h("a",{href:plan,download:"Магнум-1-примерный-план.svg"},icon("download"),"Скачать SVG")));
     const list=h("div",{className:"mag-info"},
-      h("h3",null,"Выберите помещение"),
+      h("h3",null,"Свободная часть здания"),
       h("div",{className:"mag-rooms"},rooms.map(room=>h("button",{
         key:room.code,type:"button","aria-pressed":active===room,onClick:()=>choose(room)},
         h("span",null,room.code),h("strong",null,room.area+" м²"),active===room&&icon("check")))),
       h("div",{className:"mag-note","aria-live":"polite","aria-atomic":true},
-        h("strong",null,active?.name ?? "Два входа с фасада"),
-        h("p",null,active?.text ?? "Слева расположен зал 80 м², в центре — 30 м². Справа на схеме отмечен пункт Ozon.")),
-      h("small",null,"Площади указаны по эскизу. Точные размеры, доступность и условия аренды уточним при обращении."),
+        h("strong",null,active?.name ?? "Сосед — пункт выдачи Ozon"),
+        h("p",null,active?.text ?? "Ozon работает справа. Выберите одну из двух зон слева от него, чтобы рассмотреть её на плане.")),
+      h("small",null,"Площади ориентировочные. Границы аренды и возможность снять зону отдельно уточним при обращении."),
       h("div",{className:"mag-actions"},
-        h("a",{className:"btn",href:"#project-magnum-1/contacts"},active?"Обсудить "+active.area+" м²":"Обсудить аренду",icon("arrow")),
+        h("a",{className:"btn",href:"#project-magnum-1/contacts"},active?"Обсудить эту зону":"Обсудить аренду",icon("arrow")),
         active&&h("button",{type:"button",onClick:()=>choose(null)},"Сбросить выбор")));
     return h("section",{id:"project-magnum-1/plan",className:"wrap mag-section","aria-labelledby":"mag-title"},
-      h("h2",{id:"mag-title"},"Планировка"),
+      h("h2",{id:"mag-title"},"Примерный план"),
       h("div",{className:"mag-layout"},view,list));
   };
 }

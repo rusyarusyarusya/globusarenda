@@ -32,7 +32,7 @@ async function illustration(file) {
 function plan(slide,property) {
   const scale=1.08, x=v=>38+scale*v, y=v=>141+scale*v;
   const dot=(u,v,r,color)=>slide.box(x(u-r),y(v-r),2*r*scale,2*r*scale,color,true);
-  slide.group("План помещений",38,141,528*scale,308*scale,()=>drawPlan(property,{
+  slide.group("Примерный план помещений",38,141,528*scale,308*scale,()=>drawPlan(property,{
     fill:(u,v,w,h,c)=>slide.box(x(u),y(v),w*scale,h*scale,c),
     wall:(u,v,a,b,w,c)=>slide.line(x(u),y(v),x(a),y(b),w*scale,c),
     dot:(u,v,r)=>dot(u,v,r,ink),
@@ -122,7 +122,7 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
   cover.text("ТЦ «Глобус»",36,108,390,59,50,bold);
   cover.text("на Заводской",36,161,390,59,50,bold);
   cover.line(39,247,97,247,4,ink);
-  cover.text("Две зоны на плане",38,269,377,42,25,bold);
+  cover.text("Две зоны на этаже",38,269,377,42,25,bold);
   cover.text("Витрина у «Монетки»\nи правое крыло по запросу",39,318,336,62,20,{color:ink});
   cover.box(38,391,266,45,ink);
   cover.text("Обсудить просмотр",38,391,266,45,16,{...center,color:white,url:kit.email});
@@ -150,7 +150,7 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
     route.text(text,677,y+28,247,63,15,muted);
   });
   route.text("Открыть план на сайте",633,456,290,28,14,{bold:true,color:green,url:web+"#spaces/free"});
-  route.text("Схема без масштаба",38,471,285,18,11,muted);
+  route.text("Примерный план без масштаба",52,448,334,21,13,bold);
 
   const optionsPage=create("Какую зону посмотреть?","Два варианта размещения");
   kit.zones.forEach(({title,description,action,email},index)=>{
@@ -159,7 +159,7 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
     optionsPage.text(title,x+19,155,396,44,23,{...bold,url:web+(index?"#spaces/east":"#spaces/free")});
     optionsPage.line(x+20,211,x+411,211,1,index?"C5C5BC":"C59E20");
     optionsPage.text(description,x+20,217,386,132,18,{color:ink});
-    optionsPage.text("Открыть на схеме",x+21,315,355,36,15,{bold:true,color:green,url:web+(index?"#spaces/east":"#spaces/free")});
+    optionsPage.text("Открыть примерный план",x+21,315,355,36,15,{bold:true,color:green,url:web+(index?"#spaces/east":"#spaces/free")});
     optionsPage.box(x+20,361,339,50,ink);
     optionsPage.text(action,x+20,361,339,50,16,{...center,color:white,url:email});
   });

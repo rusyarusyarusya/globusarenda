@@ -48,7 +48,7 @@ export async function comparison(rooms,contacts,asset){
    copy(r.desc,43,top+84,387);
    line("К обсуждению",43,top+120,10,ink);
    copy(r.question,43,top+137,390);
-   link("Открыть на сайте",url,43,top+171,150);
+   link(r.href.startsWith("#spaces/") ? "Примерный план" : "Открыть на сайте",url,43,top+171,130);
    link("Скачать лист вопросов",site+briefFile(r.id),185,top+171,210);
    const qr=await QR.toDataURL(url,{width:460,margin:4,errorCorrectionLevel:"M"});
    pdf.addImage(qr,"PNG",446,top+39,107,107);

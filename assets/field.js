@@ -3,6 +3,46 @@ const menu="https://rusyarusyarusya.github.io/menu-globus-music-hall/";
 const format=new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
 const day=d=>format.format(new Date(d));
 const monthTitle=d=>new Intl.DateTimeFormat("ru-RU",{month:"long",timeZone:"UTC"}).format(new Date(d+"-01"));
+// This calendar works in whole days in Nadym, regardless of the visitor's time zone.
+const venueClock=new Intl.DateTimeFormat("en-GB",{
+ timeZone:"Asia/Yekaterinburg",year:"numeric",month:"2-digit",day:"2-digit",
+ hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+});
+function venueTime(){
+ const now=new Date();
+ const {year,month,day,hour,minute,second}=Object.fromEntries(
+  venueClock.formatToParts(now).map(p=>[p.type,p.value]));
+ const delay=((24-hour)*3600-minute*60-second)*1000-now.getMilliseconds();
+ return {date:[year,month,day].join("-"),delay};
+}
+const byDate=(a,b)=>a[1].localeCompare(b[1]);
+const snapshot=[...calendar].sort(byDate);
+
+// Never use a URL, a contact or HTML from the programme. Only keep the five
+// public fields used by this page, in the same format as the bundled calendar.
+function readProgramme({events}){
+ if(!Array.isArray(events)||!events.length||events.length>2000)return null;
+ const seen=new Set(),rows=[];
+ const label=s=>typeof s==="string"&&s.trim()&&s.length<=160&&!/[<>\u0000-\u001f]/.test(s);
+ for(const item of events){
+  const {id,date,title,group,isQuiz=false}=item||{};
+  if(typeof id!=="string"||!/^[a-z0-9_-]{1,128}$/i.test(id)||seen.has(id)||
+     typeof date!=="string"||!/^20\d\d-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||
+     new Date(date).toISOString().slice(0,10)!==date||
+     !label(title)||!label(group)||typeof isQuiz!=="boolean")return null;
+  seen.add(id);
+  rows.push([id,date,title.trim(),group.trim(),isQuiz]);
+ }
+ return rows.sort(byDate);
+}
+async function loadProgramme(signal){
+ const url=menu+"src/program.json";
+ const response=await fetch(url,{signal,mode:"same-origin",credentials:"omit",referrerPolicy:"no-referrer",
+  redirect:"error",cache:"no-store"});
+ if(!response.ok||response.url!==url||response.redirected||
+    !/^application\/json\b/i.test(response.headers.get("Content-Type")||""))return null;
+ return readProgramme(await response.json());
+}
 // Distances from node 2170704975, approximate local east and north offsets.
 // © OpenStreetMap contributors, ODbL 1.0. Source Civic-Perks/civic-perks-osm-ru, 841ffefe.
 const origin=[65.53101,72.54308];
@@ -106,14 +146,55 @@ export function createField({React,asset,icon}){
     h("button",{type:"button",onClick:save},icon("download"),"Скачать замеры · CSV")));
  }
  function EventPanel({property,requestVisit}){
-  const months=[...new Set(calendar.map(e=>e[1].slice(0,7)))];
-  const [month,choose]=useState("2026-12");
-  const rows=calendar.filter(e=>e[1].startsWith(month));
-  const quizzes=rows.filter(x=>x[4]).length;
-  const parties=rows.filter(x=>x[3]==="Корпоративы").length;
-  const noun=(n,one,few,many)=>({one,few,many})[new Intl.PluralRules("ru").select(n)]||many;
-  const [selected,set]=useState("einstein-20261217");
-  const event=rows.find(e=>e[0]===selected)||rows[0];
+  const [programme,update]=useState(snapshot);
+  const [today,setToday]=useState(()=>venueTime().date);
+  const [manual,select]=useState(null);
+  useEffect(()=>{
+   if(location.origin!==new URL(menu).origin||navigator.onLine===false)return;
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),5000);
+   loadProgramme(controller.signal).then(rows=>{
+    if(rows&&!controller.signal.aborted)update(rows);
+   }).catch(()=>{/* The bundled calendar remains available. */}).finally(()=>clearTimeout(timeout));
+   return ()=>{clearTimeout(timeout);controller.abort()};
+  },[]);
+  useEffect(()=>{
+   let timer;
+   const refresh=()=>{
+    clearTimeout(timer);
+    if(document.hidden)return;
+    const {date,delay}=venueTime();
+    setToday(date);
+    timer=setTimeout(refresh,delay);
+   };
+   refresh();
+   document.addEventListener("visibilitychange",refresh);
+   window.addEventListener("pageshow",refresh);
+   return ()=>{
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange",refresh);
+    window.removeEventListener("pageshow",refresh);
+   };
+  },[]);
+  const months=[...new Set(programme.map(e=>e[1].slice(0,7)))];
+  const inMonth=m=>programme.filter(e=>e[1].startsWith(m));
+  const nearest=items=>items.find(e=>e[1]>=today)||items.at(-1);
+  const current=nearest(programme);
+  // Selection is a date, not a row reference. It survives a feed refresh.
+  const event=programme.find(e=>e[1]===manual)||current;
+  const month=event[1].slice(0,7);
+  const rows=inMonth(month);
+  const selected=rows.filter(e=>e[1]===event[1]);
+  const chooseMonth=m=>select(nearest(inMonth(m))[1]);
+  const archived=event[1]<today;
+  const stats=[
+   [new Set(rows.map(e=>e[1])).size,"дата в афише","даты в афише","дат в афише"],
+   [rows.filter(x=>x[4]).length,"квиз","квиза","квизов"],
+   [rows.filter(x=>x[3]==="Корпоративы").length,"корпоратив","корпоратива","корпоративов"],
+   [rows.filter(x=>x[3]==="Сцена и музыка").length,"сцена и музыка"],
+   [rows.filter(x=>x[3]==="Праздничные вечера").length,"праздник","праздника","праздников"],
+  ].filter(([n])=>n).slice(0,3);
+  const grammar=new Intl.PluralRules("ru");
   const first=(new Date(month+"-01").getUTCDay()+6)%7;
   const days=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).getUTCDate();
   const msg="Globus Music Hall";
@@ -123,21 +204,32 @@ export function createField({React,asset,icon}){
      h("span",null,msg+"   /   Заводская, 1/5"),
      h("h2",{id:"audience-title"},"Днём за покупками, вечером на игру"),
      h("p",null,"Кафе встречает гостей напротив главного входа. Справа по коридору покупатели идут к «Монетке» мимо свободной витрины."),
-     h("div",{className:"field-stats"},h("div",null,h("b",null,rows.length),noun(rows.length,"дата","даты","дат")+" в афише"),h("div",null,h("b",null,quizzes),noun(quizzes,"квиз","квиза","квизов")),h("div",null,h("b",null,parties),noun(parties,"корпоратив","корпоратива","корпоративов"))),
-     h("small",null,"По афише за выбранный месяц. Это анонсы кафе. Поток у витрины лучше оценить на месте."),
-     h("div",{className:"field-ctas"},h("button",{className:"field-solid",type:"button",onClick:requestVisit},"Просмотр перед игрой",icon("send")),external(menu+"#afisha","Актуальная афиша")),
-     download("Globus-events.pdf","Календарь для просмотра · PDF")),
+     h("div",{className:"field-stats"},stats.map(([n,one,few,many])=>
+      h("div",{key:one},h("b",null,n),({one,few,many})[grammar.select(n)]||one))),
+     h("small",null,programme===snapshot?"По сохранённой афише за выбранный месяц. ":"По программе кафе за выбранный месяц. ",
+       "Чтобы оценить поток у витрины, сравните его днём и перед мероприятием."),
+     h("div",{className:"field-ctas"},h("button",{className:"field-solid",type:"button",onClick:requestVisit},"Обсудить просмотр",icon("send")),external(menu+"#afisha","Актуальная афиша")),
+     download("Globus-events.pdf","Календарь · ноябрь 2026 — январь 2027 · PDF")),
     h("div",{className:"field-ticket"},
-     h("div",{className:"field-ticket-label"},"Архив анонсов",h("span",null,"2026 / 2027")),
-     h("div",{className:"field-months",role:"group","aria-label":"Месяц афиши"},months.map(m=>h("button",{type:"button",key:m,"aria-pressed":month===m,onClick:()=>{choose(m);set("")}},monthTitle(m)))),
+     h("div",{className:"field-ticket-label"},rows.at(-1)[1]<today?"Архив анонсов":"Афиша кафе",h("span",null,month.slice(0,4))),
+     months.length>6?h("select",{className:"field-period","aria-label":"Месяц афиши",value:month,onChange:e=>chooseMonth(e.target.value)},
+      months.map(m=>h("option",{key:m,value:m},monthTitle(m)+" "+m.slice(0,4)))):
+     h("div",{className:"field-months",role:"group","aria-label":"Месяц афиши"},months.map(m=>h("button",{type:"button",key:m,"aria-label":monthTitle(m)+" "+m.slice(0,4),"aria-pressed":month===m,onClick:()=>chooseMonth(m)},monthTitle(m)))),
      h("div",{className:"field-dates"},["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(s=>h("small",{key:s},s)),
       ...Array.from({length:first},(_,i)=>h("span",{"aria-hidden":true,key:"s"+i})),
       ...Array.from({length:days},(_,i)=>{
-       const row=rows.find(e=>+e[1].slice(-2)===i+1);
-       return row?h("button",{type:"button",key:i,onClick:()=>set(row[0]),"aria-pressed":row===event,"aria-label":day(row[1])+" · "+row[2]},i+1):h("span",{key:i},i+1)
+       const entries=rows.filter(e=>+e[1].slice(-2)===i+1);
+       if(!entries.length)return h("span",{key:i},i+1);
+       const date=entries[0][1];
+       return h("button",{type:"button",key:i,onClick:()=>select(date),"aria-pressed":date===event[1],
+        className:entries.length>1?"field-multiple":undefined,"aria-current":date===today?"date":undefined,
+        "aria-label":day(date)+" · "+entries.map(e=>e[2]).join(", ")},i+1)
       })),
-     h("a",{className:"field-event",href:menu+"#event="+event[0],target:"_blank",rel:"noreferrer","aria-live":"polite"},
-       h("div",null,h("small",null,day(event[1])+" · "+event[3]),h("strong",null,event[2])),icon("send")))),
+     h("div",{"aria-live":"polite"},selected.map(([id,date,title,group])=>
+      h("a",{key:id,className:"field-event",href:menu+"#event="+encodeURIComponent(id),target:"_blank",rel:"noreferrer"},
+       h("div",null,h("small",null,(archived?"Архив · ":date===today?"Сегодня · ":"")+day(date)+" · "+group),h("strong",null,title)),icon("send")))),
+     current[1]<today?external(menu+"#afisha","Проверить программу кафе","field-upcoming"):
+      event!==current&&h("button",{type:"button",className:"field-upcoming",onClick:()=>select(null)},"К ближайшей дате"))),
    h(Counter));
  }
  return {Vicinity,EventPanel};

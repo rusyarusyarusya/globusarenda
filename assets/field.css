@@ -29,6 +29,11 @@
 .field-months,.field-dates{display:grid;gap:5px;margin-top:18px;grid-template-columns:repeat(3,1fr)}
 .field-months button,.field-dates button,.field-dates span{color:inherit;font-weight:740;line-height:1.25;display:grid;place-items:center;min-height:40px;border-radius:10px;font-size:14px;padding:0}
 .field-months button{background:#373934;text-transform:capitalize}
+.field-period{margin-top:16px;width:100%;min-height:44px;padding:8px 12px;border:1px solid #81857b;border-radius:10px;background:#373934;color:white;font:inherit;text-transform:capitalize}
+.field-period:focus-visible{outline:3px solid white;outline-offset:2px}
+.field-dates .field-multiple{position:relative}
+.field-dates .field-multiple::after{content:"";position:absolute;bottom:4px;width:3px;height:3px;border-radius:50%;background:currentColor;transform:translateX(-3px);box-shadow:6px 0 currentColor}
+.field-event>div{min-width:0;overflow-wrap:anywhere}
 .field-dates{grid-template-columns:repeat(7,1fr);text-align:center;gap:5px}
 .field-dates small{font-size:12px;color:#e2e4db;padding-bottom:4px}
 .field-dates span{font-weight:560;color:#b9bcb3}
@@ -40,6 +45,10 @@
 .field-event small{font-size:13px;color:#e6e7e4}
 .field-event svg{flex:none;color:#ffdb69}
 .field-event:hover strong{text-decoration:underline}
+.field-ticket .field-upcoming{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:40px;padding:4px 8px;background:#393d35;color:white;border-radius:9px;font-size:13px;font-weight:730}
+.field-ticket .field-upcoming:hover{background:#ffd445;color:#181d17}
+.field-upcoming svg{width:16px;height:16px;flex:none}
+.field-upcoming:focus-visible{outline:3px solid white;outline-offset:2px}
 .field-more{background:white;border:1px solid #dcdfd7;border-radius:16px;margin-top:12px;color:#20241e}
 .field-more summary{padding:18px 21px;font-size:clamp(15px,1.22vw,21px);font-weight:780;list-style:none;cursor:pointer}
 .field-more summary::-webkit-details-marker{display:none}

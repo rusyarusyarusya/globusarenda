@@ -56,7 +56,7 @@ export function createPortfolio({ React,saveFile,createElement: h, Art, asset, A
     },
     h("div", { className: "project-thumb" }, h(Artwork, { project: item, thumbnail: true })),
     h("div", null,
-      h("span", null, item.stage === "open" ? "Торговый центр · Открыт" : item.id==="abk" ? "Офисы · Центр Надыма" : item.stage === "planned" ? "Эскиз · В планах" : item.kind==="auto"?"Два здания · 3D":item.kind==="magnum"?"Свободно рядом с Ozon":"Шесть зон · По проекту"),
+      h("span", null, item.stage === "open" ? "Торговый центр · Открыт" : item.id==="abk" ? "Офисы · Центр Надыма" : item.stage === "planned" ? "Эскиз · В планах" : item.kind==="auto"?"С проживанием для бригады":item.kind==="magnum"?"Свободно рядом с Ozon":"Шесть зон · По проекту"),
       h("h3", null, item.name),
       h("strong", null, current ? "Посмотреть помещения " : item.kind==="magnum" ? "Условия аренды " : item.id==="abk" ? "Подобрать офис " : "О проекте ", h(Arrow, { "aria-hidden": true })),
     ));

@@ -164,8 +164,9 @@ export async function renderProposal({
       box(left+width/2,491,.75,56,"#6a6b61");
       label("4 квиза",left+width/2+18,518,28,gold);
       label("и 7 корпоративов за месяц",left+width/2+18,544,11,white,false);
-      copy("Афиша показывает программу кафе. Чтобы оценить поток у витрины, сравните число проходов днём и перед игрой.",left,587,width,10.5,muted,14);
     }
+    link("Каменные тандыры в аренду",site+"#tandoor",left,584,11.5);
+    copy("На кухне Globus можно готовить выпечку и другие блюда без покупки печей. Обсудим график, стоимость аренды и другие варианты сотрудничества.",left,600,width,10.5,muted,13);
     const hall=property.tenants.find(item=>item.id==="hall");
     link("Календарь · PDF",site+"Globus-events.pdf",left,634);
     if(hall?.events) link("Афиша Globus Music Hall",hall.events,left+182,634);

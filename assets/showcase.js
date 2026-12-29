@@ -167,7 +167,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const active = slides[current];
     return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
-        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Стоянка и автосервис":id==="abk"?"Бизнес-центр АБК":id==="magnum-1"?"Фасад и входы":property.name),
+        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Автосервис":id==="abk"?"Бизнес-центр АБК":id==="magnum-1"?"Фасад и входы":property.name),
         (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts}),
         id==="abk"&&h("a",{className:"gl-inline",href:"#project-abk/facade",onClick:revisitStudy},icon("rotate"),"Фасад в 3D")),
       isMain && !real.length && h(Sources,{property}),

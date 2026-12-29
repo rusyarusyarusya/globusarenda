@@ -73,7 +73,6 @@ async function mw(property, answers) {
   const hero = coverPhoto ? picture(coverPhoto,425,201) :
     new ic({type:"png",data:await lw("facade.png"),transformation:{width:444,height:200},
       altText:{name:"Фасад",title:"ТЦ «Глобус»",description:"3D-визуализация со стороны входа"}});
-  const visitors = property.audience;
   const plan = center(wordLocationPlan(property));
   const pages = [
     ...publicPage(1,"Аренда на Заводской",address),
@@ -91,13 +90,10 @@ async function mw(property, answers) {
       $(fw,[Q(X("Покупатели магазина",13,true),6),
         Q(X("Витрину видят по дороге за продуктами. На просмотре обсудим, где лучше разместить вывеску.",10.5),7),
         Q(Z(costRequest,"Уточнить площадь и ставку",10,J,true))],light,12,13),
-      $(fw,visitors?[
-        Q(X("Гости Globus Music Hall",13,true),6),
-        Q(X("В афише декабря 2026 года 15 дат, включая 4 квиза. Сравните поток у витрины днём и перед игрой.",10),5),
-        Q(Z(site+"Globus-events.pdf","Календарь кафе · PDF",10,J,true))
-      ]:[
-        Q(X("Условия аренды",13,true),6),
-        Q(X("Предложите ставку и удобный срок. Размер платежей и дату передачи согласуем вместе.",10.5))
+      $(fw,[
+        Q(X("Каменные тандыры в аренду",13,true),6),
+        Q(X("Готовьте выпечку и другие блюда на кухне Globus без покупки печей. Обсудим и другие варианты сотрудничества.",10),5),
+        Q(Z(site+"#tandoor","Уточнить условия аренды печей",10,J,true))
       ],paper,12,13)
     ]),
     aw(13),Q(X("Примерный план помещений",14,true),7),

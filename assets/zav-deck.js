@@ -182,6 +182,17 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
   if(hall?.events)traffic.text("Календарь · PDF",490,366,178,32,16,{...highlight,url:web+"Globus-events.pdf"});
   traffic.text("Отзывы о кафе",689,366,226,32,16,{...highlight,url:"https://yandex.ru/maps/org/globus/90152552865/reviews/"});
   traffic.text("По афише кафе. Чтобы оценить поток у витрины, сравните число проходов днём и перед игрой.",39,430,883,48,15,{color:lightText});
+  const kitchen=create("Каменные тандыры в аренду","Кухня Globus на Заводской",ivory);
+  const ovenLink=web+"#tandoor";
+  media["tandoor.png"]=await load("assets/tandoor.png");
+  kitchen.image("tandoor.png","Иллюстрация каменного тандыра",38,144,425,255,ovenLink);
+  kitchen.text("Иллюстрация",39,407,420,23,12,muted);
+  kitchen.text("Для кафе или пекарни",494,143,424,40,24,bold);
+  kitchen.text("На кухне Globus можно арендовать каменные тандыры и готовить лепёшки, самсу и другие блюда без покупки печей.",495,194,420,113,18,{color:ink});
+  kitchen.text("Обсудим график, объём заказов и стоимость аренды. Открыты и к другим вариантам сотрудничества.",495,308,420,98,17,muted);
+  kitchen.box(494,411,423,50,gold);
+  kitchen.text("Связаться по поводу кухни",499,423,413,31,17,{...center,url:ovenLink});
+
 
   if(property.loadingNote){
     const service=create("Витрина и приём поставок","Объект в 3D",ivory);

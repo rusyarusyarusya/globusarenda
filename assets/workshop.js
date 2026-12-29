@@ -1,6 +1,4 @@
-// Orthographic facade study from the owner's winter photograph. Units here
-// describe proportions visible in the photo, not construction dimensions.
-const home = -.37;
+const home = -.24;
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
 
 function draw(canvas, yaw, zoom, elevation) {
@@ -15,11 +13,11 @@ function draw(canvas, yaw, zoom, elevation) {
   ctx.translate(0,40);
   paint(ctx,w,h-100,yaw,zoom,elevation);
 }
-export function createFacade({React,icon}) {
+export function createWorkshop({React,icon}) {
   const {createElement:h,useState,useRef,useEffect}=React;
   return function Facade({expanded}) {
     const ref=useRef(null),grip=useRef(null);
-    const [view,set]=useState({yaw:home,zoom:1,tilt:.32});
+    const [view,set]=useState({yaw:home,zoom:1,tilt:.34});
     const {yaw,zoom,tilt}=view;
     const pose=useRef(view);
     const tour=useRef(null);
@@ -100,16 +98,16 @@ export function createFacade({React,icon}) {
       ArrowLeft:()=>change(-.17),ArrowRight:()=>change(.17),
       ArrowUp:()=>change(0,0,.05),ArrowDown:()=>change(0,0,-.05),
       "+":()=>change(0,.15),"-":()=>change(0,-.15),
-      Home:()=>{stop();set({yaw:home,zoom:1,tilt:.32});}
+      Home:()=>{stop();set({yaw:home,zoom:1,tilt:.34});}
     };
     const motionLabel=playing?"Пауза":phase==="paused"?"Продолжить":"Облёт · 6 с";
-    const action=playing?"Приостановить облёт фасада":phase==="paused"?"Продолжить облёт фасада":"Облёт фасада за 6 секунд";
+    const action=playing?"Приостановить облёт автосервиса":phase==="paused"?"Продолжить облёт автосервиса":"Облёт автосервиса за 6 секунд";
     const tool=(name,title,key,disabled=false)=>h("button",{
       type:"button",title,"aria-label":title,onClick:keys[key],disabled},icon(name));
     return h("div",{className:"sv-frame sv-facade",
       style:{background:"radial-gradient(ellipse at 48% 45%,#485767,#293138 68%,#1e2329)",color:"#fff"}},
       h("canvas",{ref,tabIndex:0,role:"group",
-        "aria-label":"Фасад стоянки. Поверните его пальцем или стрелками. Плюс и минус меняют масштаб. Home возвращает исходный вид.",
+        "aria-label":"Примерный разрез автосервиса. Поверните его пальцем или стрелками. Плюс и минус меняют масштаб. Home возвращает исходный вид.",
         onPointerDown:e=>{
           if(!e.isPrimary || e.button!==0)return;
           stop();
@@ -129,7 +127,7 @@ export function createFacade({React,icon}) {
           const key=e.key==="=" ? "+" : e.key;
           if(Object.hasOwn(keys,key)){e.preventDefault();keys[key]();}
         }}),
-      h("span",{style:{borderRadius:18,background:"#151e28da",padding:"5px 10px"}},"Стоянка · 3D-эскиз по фото"),
+      h("span",{style:{borderRadius:18,background:"#151e28da",padding:"5px 10px"}},"Автосервис · Примерная схема"),
       h("div",{className:"sv-frame-tools",style:{color:"#172632"}},
         tool("left","Повернуть влево","ArrowLeft",!playing&&yaw<=-.9),
         tool("right","Повернуть вправо","ArrowRight",!playing&&yaw>=.9),
@@ -143,13 +141,13 @@ export function createFacade({React,icon}) {
 }
 // Orthographic camera: x goes across the facade, d away from the visitor,
 // z up. Surfaces are drawn back to front and kept on their actual planes.
-function paint(g,width,height,yaw,zoom,tilt) {
+export function paint(g,width,height,yaw,zoom,tilt) {
   const c=Math.cos(yaw),s=Math.sin(yaw),v=Math.sin(tilt),u=Math.cos(tilt);
   const project=(x,d,z)=>[x*c+d*s,(x*s-d*c)*v-z*u];
-  const W=1120,D=405,H=262;
-  const base=[[-53,-206],[-39,-220],[1159,-220],[1173,-206],[1173,433],[1160,446],[-40,446],[-53,433]];
+  const W=1120,D=354,H=400;
+  const base=[[-20,-25],[-10,-36],[1130,-36],[1140,-25],[1140,360],[1130,372],[-10,372],[-20,360]];
   const bounds=[...base.map(([x,d])=>project(x,d,-20)),
-    ...[-15,W+15].flatMap(x=>[-19,D+12].map(y=>project(x,y,333)))];
+    ...[-15,W+15].flatMap(x=>[-19,D+12].map(y=>project(x,y,H+6)))];
   const xs=bounds.map(p=>p[0]),ys=bounds.map(p=>p[1]);
   const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
   const scale=zoom*Math.min(width*.95/(r-l),height*.96/(b-t));
@@ -205,161 +203,143 @@ function paint(g,width,height,yaw,zoom,tilt) {
   const box=(x,d,z,w,b,h,top,face,edge)=>slab([[x,d],[x+w,d],[x+w,d+b],[x,d+b]],z,h,top,face,edge);
   const strip=(x,d,z,w,h,color)=>front(x,d,z,()=>rect(0,0,w,h,color));
 
-  // Snow-covered plinth, chamfered ice edge and light contact shadows.
+  // Conceptual open section. Quarters and furnishings are illustrative.
+  const steel=["#89949d","#435059","#2d3742"], frame=["#fffaf0","#e8ebeb","#b7c2ca"],
+    sun=["#ffda65","#f3ab0b","#ce7900"],oak=["#e9bd7b","#bb8553","#865933"];
+  const block=(x,d,z,w,b,h,theme=frame)=>box(x,d,z,w,b,h,...theme);
+  const beam=(x,d,z,w,b,h)=>block(x,d,z,w,b,h,steel);
   g.save();
-  g.shadowColor="#0d1e33a0";g.shadowBlur=scale*20;g.shadowOffsetY=scale*12;
-  path(course(base,-19),"#70849c");
+  g.shadowColor="#18212b66";g.shadowBlur=18*scale;g.shadowOffsetY=10*scale;
+  path(course(base,-15),"#32414d");
   g.restore();
-  slab(base,-18,15,"#dbe6f5","#93a9c1","#7089a3");
-  slab(base,-4,4,"#ecf3fa","#c8d6e5","#9bb2c9");
+  slab(base,-16,16,"#e2e8ec","#adb8bd","#768690");
   floor(0,0,0,()=>{
-    path(base,grad(-54,70,W,0,"#d1e2f5","#edf5fd","#e3edf8","#f4faff"));
-    g.clip();
-    for(let i=0;i<42;i++)
-      haze(random()*(W+100)-50,-random()*250,70+100*random(),18+24*random(),i%2?"#9bb2d32b":"#ffffff76");
-    // Wheel marks pressed into the forecourt. The gentle arcs taper at the gates.
-    function track(center,bend,weight) {
-      for(const wheel of [-1,1]) {
-        const pos=(n,d=0)=>[center+wheel*30+bend*n*n+2*n+d,-n*228];
-        const pts=Array.from({length:25},(_,i)=>pos(i/24));
-        path(pts,"#f8fbff",weight+5);
-        path(pts,"#91acc93a",weight+1);
-        path(pts.map(([x,d])=>[x-3,d]),"#6987ac30",1.3);
-        for(let j=0;j<39;j++)path([pos(j/39,-weight*.45),pos((j+.36)/39,weight*.45)],"#899fbd40",1.9);
-      }
-    }
-    track(122,104,10);track(376,206,11);track(647,-152,10);track(685,-49,14);
-    rect(-58,-31,W+93,D+88,grad(-58,0,8,0,"#526f953a","#5b7ba188"));
-    rect(0,-62,W,63,grad(0,-62,0,0,"#6f8cab00","#6f8cab29","#54729699","#344861c5"));
-    rect(-48,-14,50,D+31,grad(-48,0,0,0,"#526c8d00","#4c658390"));
+    rect(0,0,W,D,grad(0,0,240,D,"#aeb8bb","#929da4","#56616c"));
+    for(let x=0;x<W;x+=36)rect(x,0,1,D,"#40516148");
+    for(let y=0;y<D;y+=36)rect(0,y,W,1,"#40516148");
+    for(let x=60;x<420;x+=300)rect(x,6,4,221,"#ffc631");
+    rect(0,0,W,8,"#47525c");
+    for(let x=0;x<W-14;x+=26)path([[x,0],[x+9,0],[x+17,8],[x+8,8]],"#fbba1f");
+    haze(215,117,242,150,"#131e28ce");
   });
-  // Silver corrugated sandwich panels. Fine grooves fade at small sizes.
-  const metal=(x,y,w,h,tone,step=5)=>{
-    const strength=clamp(step*scale*.72,.28,1);
-    g.save();g.globalAlpha*=strength;
-    for(let i=x+1;i<x+w-2;i+=step) {
-      rect(i,y,1.3,h,tone);
-      rect(i+1.3,y,1,h,"#ffffff2c");
-    }
-    g.restore();
-  };
-  side(s<0?0:W,0,H,()=>{
-    rect(0,0,D,H,grad(0,0,0,H,"#273c50","#677b92","#8d9eb1","#8a9eaf"));
-    metal(0,0,D,H,"#26394d43");
-    for(let i=0;i<D;i+=62)rect(i,0,1.2,H,"#23384a48");
-    rect(0,0,D,46,grad(0,0,0,46,"#101a298a","#18222c00"));
-    rect(0,H-8,D,8,"#50697d");
-  });
-  front(0,0,H,()=>{
-    rect(0,0,W,H,grad(0,0,0,H,"#596773","#a6b3bf","#bec7ce","#cbd3d9","#b8cadb"));
-    rect(550,0,236,H,grad(0,0,0,H,"#202a33","#3f4b55","#54616e","#485866"));
-    metal(0,0,W,H,"#2e455933",4.35);
-    for(let i=0;i<W;i+=69.6)rect(i,0,1.15,H,"#29394442");
-    rect(0,H-6,W,6,"#657684");
-    rect(0,0,5,H,"#566979");rect(W-5,0,5,H,"#eff6ff");
-    rect(0,0,W,28,grad(0,0,0,28,"#111c2877","#17213400"));
-    rect(0,26,W,H-26,grad(0,0,W,0,"#18324b1d","#fffceb00","#f9f7e71c"));
-  });
-
-  // Framed glazing with separate panes and restrained reflections.
-  function windowUnit(x,y,w,h,n,rows=1) {
-    front(x,0,H-y,()=>{
-      rect(-6,-3,w+9,h+11,grad(0,0,0,h+8,"#23334126","#172b4380"));
-      rect(-3,-2,w+5,h+5,"#5b6b7b");
-      rect(-1,-1,w+2,h+2,"#f6fcff");
-      rect(0,0,w,h,grad(0,0,0,h,"#b5c3cc","#e9f2f8","#bac6cf"));
-      const cell=(w-4)/n,unit=(h-4)/rows;
-      for(let j=0;j<rows;j++)for(let i=0;i<n;i++) {
-        const a=4+i*cell,b=4+j*unit,k=cell-4,q=unit-4;
-        rect(a-1,b-1,k+2,q+2,"#90a0af");
-        rect(a,b,k,q,grad(a,b,a+k*.2,b+q,"#1b2c37","#435b6d","#8195a3","#a7bdcb","#253746","#394e5e"));
-        rect(a,b,k,3,"#0a1a2475");rect(a,b,1.5,q,"#1024337a");
-        path([[a+k*.35,b+q],[a+k*.8,b],[a+k,b],[a+k*.53,b+q]],"#dff1fe20");
-        rect(a+k,b,.8,q,"#fffffcad");
-      }
+  function windowBay(x,d,z,w,h){
+    block(x,d-3,z,w,4,h,frame);
+    front(x+4,d-4,z+h-4,()=>{
+      rect(0,0,w-8,h-8,grad(0,0,w,h,"#c5ebf6","#86b3c8","#d6f0f8"));
+      path([[w*.5,0],[w*.7,0],[w*.37,h-8],[w*.17,h-8]],"#ffffff47");
+      rect(w/2-5,0,3,h-8,"#f6fafc");rect(0,h*.36,w-8,3,"#f4f7f9");
     });
-    box(x-3,-6,H-y-h-3,w+6,6,3,"#f5faff","#a3b2c1","#737f8b");
+    block(x-3,d-9,z-3,w+6,10,4);
   }
-  for(const x of [51,165,277,388])windowUnit(x,36,72,61,3);
-  windowUnit(853,61,232,41,4,2);
-
-  // The left and middle vehicle gates are lower than the right one.
-  function opening(x,w,h,door=false) {
-    front(x,0,h,()=>{
-      rect(-4,-5,w+8,h+5,"#17242f");
-      rect(-1,-2,w+2,h+2,"#070f17");
-      rect(3,3,w-6,h-3,grad(0,0,0,h,"#0d1822","#1c2a38","#273748","#1a2a3a"));
-      if(!door) {
-        for(let j=20;j<h-4;j+=18) {
-          rect(3,j,w-6,.95,"#0f1822");
-          rect(3,j+1,w-6,.85,"#a3bbc523");
-        }
-        rect(w-21,h-10,13,4,"#adbcc5");
-        rect(w-20,h-9,8,1,"#e6f4f4");
-      }else{
-        rect(7,48,3,7,"#919fa8");rect(7,49,9,2,"#e8edef");
-        rect(w-5,20,2,6,"#8793a1");rect(w-5,h-25,2,6,"#8793a1");
-      }
-      rect(2,1,w-4,14,grad(0,1,0,15,"#060a10bc","#0f161700"));
-      rect(1,1,13,h-1,grad(1,0,14,0,"#080f1689","#09151c00"));
-      rect(2,h-3,w-4,3,"#101922");
-    });
-    for(const i of [x-4,x+w])box(i,-4,0,4,4,h+4,"#778999","#303e4d","#111b25");
-    box(x-4,-4,h,w+8,4,4,"#5b6d80","#344555","#21303e");
+  // Double-height workshop with clerestory windows.
+  block(0,338,0,W,16,386,["#dee6ea","#cad6db","#97a6ae"]);
+  for(let i=0;i<4;i++)windowBay(29+i*141,337,229,124,101);
+  for(let x=20;x<566;x+=141){
+    beam(x,328,0,9,10,380);
+    block(x+10,322,354,116,10,5);
   }
-  opening(55,131,105);opening(311,126,105);opening(594,147,143);opening(787,46,92,true);
-
-  // Black rainwater downpipes, brackets and wall-mounted floodlights.
-  for(const [x,length] of [[26,125],[469,228],[844,150]]) {
-    front(x-5,0,H,()=>rect(0,0,9,length,"#0f1b293f"));
-    front(x,-4,H,()=>{
-      rect(-2.6,0,5.2,length,grad(-2.6,0,2.6,0,"#162430","#384956","#1b2932","#415366"));
-      for(let j=43;j<length;j+=77)rect(-3.3,j,6.6,2,"#26333b");
+  block(0,324,0,576,6,110,["#83949a","#60747e","#364753"]);
+  block(0,323,110,576,6,8,sun);
+  for(let k=0;k<4;k++){
+    const x=38+91*k;
+    block(x,263,0,88,58,61,k===0?sun:steel);
+    for(let i=0;i<4;i++){
+      strip(x+3,262,59-i*14,82,12,k===0?"#e99d06":"#465964");
+      strip(x+23,261,57-i*14,42,2,"#c2cfd2");
+    }
+  }
+  block(34,259,60,370,66,6,oak);
+  for(let i=0;i<6;i++)block(41+i*59,298,151,56,29,41,i%3===2?sun:frame);
+  for(let i=0;i<18;i++){
+    const x=50+i*19;
+    strip(x,321,135,3,25+i%4*3,"#364655");strip(x-1,321,136,5,8,i%3?"#cc6b17":"#334555");
+  }
+  beam(414,246,0,110,76,101);
+  block(413,244,95,111,76,8,sun);
+  for(let i=0;i<3;i++)strip(421,245,80-i*21,94,3,"#b8c8ce");
+  // A demonstration vehicle. Wheel centres and contact patches share the floor plane.
+  function wheel(x,d){
+    front(x,d,30,()=>{
+      const circle=(rad,col)=>{g.beginPath();g.arc(0,0,rad,0,Math.PI*2);g.fillStyle=col;g.fill()};
+      circle(31,"#17222a");circle(25,"#29353b");circle(19,"#d5dade");circle(15,"#71808d");
+      for(let j=0;j<6;j++){g.rotate(Math.PI/3);rect(-2,3,4,14,"#ced7dd")}
+      circle(6,"#becbd2");
     });
   }
-  for(const [x,z] of [[374,125],[667,161]]) {
-    strip(x-8,0,z+8,16,16,"#1b2b3c72");
-    box(x-5,-8,z-4,10,8,8,"#65788a","#31404c","#2d3946");
-    box(x-8,-10,z-5,16,4,11,"#8091a1","#192735","#132231");
-    strip(x-6,-10,z+3.5,12,7,"#edf7ff");
+  wheel(138,186);wheel(349,186);
+  block(74,61,26,339,120,47,["#fffffc","#eeeae1","#cad0d1"]);
+  block(83,63,72,279,117,8,frame);
+  const profile=[[81,73],[98,137],[112,148],[294,148],[310,145],[359,91],[405,83],[413,71]];
+  const sideShape=y=>profile.map(([x,z])=>project(x,y,z));
+  path(sideShape(180),"#a5b1be");
+  for(let j=0;j<profile.length-1;j++){
+    const make=([x,z],d)=>project(x,d,z),a=profile[j],b=profile[j+1];
+    path([make(a,61),make(b,61),make(b,180),make(a,180)],j===4?"#475c70":"#fcfcfb");
   }
-
-  // Overhanging yellow fascia and snow on a shallow folded steel roof.
-  box(-14,-18,H-4,W+28,D+29,67,"#e3ac25","#edaf0c","#c8880d");
-  side(s<0?-14:W+14,-18,H+63,()=>{
-    rect(0,0,D+29,67,grad(0,0,0,67,"#dc9f16","#bf8111","#cd921b"));
-    metal(0,0,D+29,67,"#80540930",5);
+  path(sideShape(60),"#e7e9e8");
+  front(0,59,150,()=>{
+    path([[260,12],[304,12],[348,62],[260,62]],grad(260,12,330,60,"#354b58","#698293"));
+    rect(249,10,2,104,"#a1a8ad");rect(260,72,14,5,"#404951");
+    rect(113,29,115,33,"#f7b90f");rect(74,97,338,9,"#394552");rect(395,76,17,9,"#ffefa0");
+    rect(76,73,8,14,"#c54b32");rect(331,50,22,11,"#1c303a");
   });
-  front(-14,-18,H+63,()=>{
-    rect(0,0,W+28,67,grad(0,0,0,67,"#ffe67f","#ffcb27","#fabb12","#efad0d"));
-    metal(0,2,W+28,62,"#a1630430",4.4);
-    rect(0,0,W+28,2.5,"#fff5b4");
-    rect(0,63,W+28,1.5,"#ffdb4f");
-    rect(0,65,W+28,2,"#a7700f");
-    for(let i=7;i<W+26;i+=22)rect(i,59,1.5,1.6,"#ae7a0d");
-  });
-  floor(-11,-15,H+63,()=>{
-    const w=W+22,d=D+23;
-    rect(0,0,w,d,grad(0,0,0,d,"#fff","#ddecfc","#f5f9fe"));
-    for(let x=6;x<w;x+=32) {
-      rect(x,0,1.6,d,"#adbfd54d");rect(x+2,0,2.5,d,"#ffffffaf");
-    }
-    rect(0,0,w,5,"#ffffffc2");rect(0,d-3,w,3,"#c4d2e3");
-    for(let i=0;i<38;i++)haze(52+random()*(w-104),18+random()*(d-38),52,18,"#ffffff76");
-  });
-  // Small wind drifts, kept clear of all the entrances.
-  function drift(x,d,w,h) {
-    const [a,b]=project(x,d,0);
-    haze(a,b+1,w*.67,h*.48,"#57739769");
-    const shape=[];
-    for(let i=0;i<=18;i++){
-      const k=i/18;
-      shape.push([a+w*(k-.5),b-h*Math.sin(k*Math.PI)*(.84+.24*random())]);
-    }
-    path([...shape,[a+w*.1,b+1],[a-w*.24,b+1]],grad(0,b-h,0,b+2,"#fff","#eaf4fe","#c9daeb"));
+  wheel(138,56);wheel(349,56);
+  if(s>0)side(414,65,65,()=>{rect(0,0,111,28,"#25343d");rect(0,0,23,14,"#ffe796");rect(89,0,23,14,"#ffe796")});
+  // Offices, stairs and a separate upper level in a warmer palette.
+  block(581,0,0,18,339,192);
+  block(609,40,0,501,299,3,oak);
+  for(let x=648;x<1090;x+=187)windowBay(x,337,61,133,93);
+  for(let k=0;k<2;k++){
+    const x=755+k*177;
+    for(let a of [x,x+116])beam(a,171,3,6,61,60);
+    block(x-3,168,61,133,69,5,oak);
+    beam(x+60,196,64,5,8,14);beam(x+32,196,75,60,6,39);
+    block(x+34,195,78,56,2,33,["#698698","#698698","#698698"]);
+    beam(x+47,117,3,6,6,38);beam(x+20,96,37,59,52,8);beam(x+20,99,39,59,7,53);
   }
-  for(const [x,w,h] of [[21,43,9],[245,88,6],[513,95,8],[1005,230,18],[1088,109,23]])drift(x,-8,w,h);
-  for(const sign of [-1,1])for(let i=0;i<9;i++)
-    drift(sign===-1?-26+random()*14:W+19+random()*11,-i*22-5,28+36*random(),7+12*random());
+  block(572,0,187,545,339,14);
+  block(577,0,181,542,13,10,steel);
+  block(577,0,189,542,13,8,sun);
+  floor(580,0,201,()=>{
+    rect(0,0,534,338,grad(0,0,0,338,"#eac395","#b18a60"));
+    for(let i=0;i<334;i+=19)rect(0,i,531,.8,"#93664288");
+  });
+  for(let i=0;i<12;i++){
+    const y=12+i*24,z=(i+1)*16;
+    beam(488,y,z-9,93,24,8);
+    block(487,y-3,z-2,95,26,4,oak);
+    if(i%2===0)beam(488,y,z,4,4,52);
+  }
+  path([project(490,10,66),project(490,290,254)],"#fbb721",5);
+  block(483,298,189,98,42,12,steel);
+  block(574,0,201,12,338,181);
+  block(586,328,201,528,10,177,["#f2ece3","#f1e3d0","#c3b9a8"]);
+  for(let i=0;i<2;i++){
+    const x=590+175*i;
+    windowBay(x+29,328,271,111,82);
+    block(x+14,62,201,103,188,27,oak);
+    block(x+14,63,228,103,187,18);
+    block(x+19,201,245,93,43,12,frame);
+    block(x+13,61,239,105,130,11,["#789aaa","#5b8190","#4c6974"]);
+    block(x+13,126,250,105,29,2,sun);
+    block(x+123,213,201,41,40,41,oak);
+    block(x+129,218,242,27,26,17,frame);
+    block(x+168,15,201,7,317,175);
+  }
+  // Two wet rooms with blue doors, shown symbolically.
+  for(let i=0;i<2;i++){
+    const x=943+i*82;
+    block(x,157,201,82,171,168);
+    beam(x+9,151,201,65,7,144);
+    strip(x+12,149,341,59,140,"#457188");
+    strip(x+22,148,323,40,29,"#a8deed");
+    strip(x+19,148,272,11,3,"#f2f6fb");
+  }
+  block(1104,0,0,16,338,379);
+  for(const x of [0,563,1104])beam(x,0,0,16,16,380);
+  beam(0,0,370,W,15,13);
+  block(-5,0,381,W+10,20,18,sun);
+  block(-5,338,381,W+10,19,18,sun);
+  for(const x of [0,563,1104])beam(x,19,372,16,319,10);
   g.restore();
 }

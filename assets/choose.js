@@ -79,6 +79,7 @@ export function createChooser({React,asset,saveFile}){
   const matches=spaces.filter(r=>{
    if(kind!=="Все"&&r.kind!==kind)return false;
    if(size==="all")return true;
+   if(r.key==="tandoor")return false;
    if(!r.area||r.key==="islands")return size==="ask";
    const area=Number(r.area.replace(",","."));
    return size==="small"?area<=40:size==="medium"?area>40&&area<=100:area>100;
@@ -104,7 +105,7 @@ export function createChooser({React,asset,saveFile}){
      h("a",{href:r.href,onClick:()=>{
        toggle(false);
        if(location.hash===r.href)window.dispatchEvent(new Event("hashchange"));
-     }},r.id==="abk"?"Здание в 3D":r.key==="garage"?"Схема 3D":r.key==="service"?"Фасад в 3D":"На плане",mark("next")),
+     }},r.id==="abk"?"Здание в 3D":r.key==="tandoor"?"Условия аренды":r.key==="service"?"Проживание":"На плане",mark("next")),
      h("button",{type:"button","aria-pressed":checked,disabled:!checked&&count>=3,onClick:()=>toggleRoom(r),
        "aria-label":(checked?"Убрать из подборки":"Добавить в подборку")+" · "+r.name+" · "+r.extent},
        mark(checked?(mode?"close":"check"):"plus"),mode?"Убрать":checked?"Выбрано":"В подборку")));
@@ -114,7 +115,7 @@ export function createChooser({React,asset,saveFile}){
    open&&h("dialog",{ref,className:"pick-modal","aria-labelledby":"pick-title",onCancel:dismiss,
     onClick:e=>{if(e.target===e.currentTarget)dismiss()}},
     h("div",{className:"pick-in"},
-     h("div",{className:"pick-caption"},h("h2",{id:"pick-title"},mode?"Моя подборка":"Подбор помещений"),
+     h("div",{className:"pick-caption"},h("h2",{id:"pick-title"},mode?"Моя подборка":"Подбор для бизнеса"),
        mode&&h("button",{className:"pick-copy",type:"button","aria-label":"Скопировать ссылку на подборку",title:"Скопировать ссылку на подборку",onClick:()=>copy()},mark(share==="copied"?"check":"link"),h("span",null,share==="copied"?"Скопировано":"Ссылка")),
        h("button",{"aria-label":"Закрыть",onClick:dismiss},mark("close"))),
      mode&&share==="manual"&&h("div",{className:"pick-manual"},h("label",null,"Скопируйте ссылку на подборку",h("input",{readOnly:true,value:link,autoFocus:true,onFocus:e=>e.target.select(),onClick:e=>e.target.select()}))),

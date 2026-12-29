@@ -19,7 +19,7 @@ export async function renderCard({id, zone, contacts, asset}) {
   const accent = abk ? "#b7d6ff" : river ? "#9be8f2" : magnum ? "#ffc08c" : "#ffcf32";
   const cover = published[id]?.[0];
   const [facade, logo, qr, photo] = await Promise.all([
-    auto?image(asset("service-facade.webp")):image(asset(abk?"abk-0.webp":magnum?"magnum-facade-2025.webp":river ? "river-front.webp" : "facade.png")),
+    auto?image(asset("service-cutaway.webp")):image(asset(abk?"abk-0.webp":magnum?"magnum-facade-2025.webp":river ? "river-front.webp" : "facade.png")),
     image(asset(river ? "brand-river.svg" : "brand.svg")),
     QRCode.toDataURL(publicLink(id,zone),{
       errorCorrectionLevel:"M", scale:7, margin:4, color:{dark:ink,light:"#ffffff"}
@@ -52,7 +52,7 @@ export async function renderCard({id, zone, contacts, asset}) {
   line("Глобус",149,91,45);
   line("А Р Е Н Д А",151,121,20);
   line("Н А Д Ы М",1016,103,29,800,ink,300,"right");
-  line(abk?"Бизнес-центр АБК":magnum?"Магнум 1":auto?"Тёплая стоянка и автосервис":river ? "Globus на Набережной" : "Globus на Заводской",58,246,91);
+  line(abk?"Бизнес-центр АБК":magnum?"Магнум 1":auto?"Автосервис":river ? "Globus на Набережной" : "Globus на Заводской",58,246,91);
   line(abk?"Офисы в центре Надыма · 4 этажа":magnum?"ул. Набережная им. Оруджева, 22А":auto?"Подготовка к открытию":river ? "ул. Набережная им. Оруджева, 26А" : "ул. Заводская, 1/5",62,313,41,600);
   // The two transparent exports have different amounts of padding.
   if (auto) {
@@ -76,14 +76,14 @@ export async function renderCard({id, zone, contacts, asset}) {
     c.restore();
   } else if (river) c.drawImage(facade,14,207,1052,631);
   else c.drawImage(facade,-48,263,1176,530);
-  line(abk?"3D-эскиз фасада по фотографии":magnum?"По панораме Яндекс Карт, 2025 · ИИ-ретушь":auto?"Стоянка · 3D-эскиз по фото":photo ? cover[1] : river ? "3D по проекту" : "3D-визуализация",1016,756,23,600,ink,950,"right");
+  line(abk?"3D-эскиз фасада по фотографии":magnum?"По панораме Яндекс Карт, 2025 · ИИ-ретушь":auto?"Примерная схема · 3D":photo ? cover[1] : river ? "3D по проекту" : "3D-визуализация",1016,756,23,600,ink,950,"right");
 
   rect(0,795,1080,555,[48,48,0,0],ink);
-  const heading = abk ? "Офис под вашу команду" : zone ? zone.name+" · ≈ "+zone.area+" м²" : auto?"Бокс и помещения на двух этажах":magnum?"Свободная часть рядом с Ozon":river ? "Обсудим аренду заранее" : "Две зоны на примерном плане";
+  const heading = abk ? "Офис под вашу команду" : zone ? zone.name+" · ≈ "+zone.area+" м²" : auto?"Работа и проживание в Надыме":magnum?"Свободная часть рядом с Ozon":river ? "Обсудим аренду заранее" : "Две зоны на примерном плане";
   line(heading,60,899,64,800,"white");
-  const note = abk?"Объединение кабинетов — по согласованию. Принимаем заявки.":auto?"На сайте можно рассмотреть фасад стоянки и каркас гаражей в 3D."
+  const note = abk?"Объединение кабинетов — по согласованию. Принимаем заявки.":auto?"Комнаты для приезжей бригады и два санузла в здании сервиса."
     :magnum?"В здании работает пункт выдачи. Уточните площадь и ставку."
-    :!river ? "Витрина у «Тундры» и зона справа от «Монетки»"
+    :!river ? "Витрина, правое крыло и аренда каменных тандыров на кухне"
     : zone?.id==="islands" ? "Примерный план. Указана площадь всей зоны островов."
     : zone ? "Примерный план. Уточните площадь и условия аренды."
     : "Кафе, магазин, торговые залы и места для островов";

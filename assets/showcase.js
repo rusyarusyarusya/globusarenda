@@ -1,3 +1,4 @@
+import {createKits, collectKit, forms, kitFile} from "./kits.js";
 import {createDetails} from "./detail-view.js";
 import {createFit} from "./room-fit.js";
 import {createField} from "./field.js";
@@ -9,7 +10,6 @@ import { createAttachments } from "./proposal-photos.js";
 import { photos, published, retouched, illustrations, yandexPhotos, yandexWidget } from "./media.js";
 
 import {zones,briefFile} from "./choices.js";
-import {createChooser} from "./choose.js";
 
 const cameras = [["front", "Фасад"], ["side", "Сбоку"], ["rear", "Разгрузка"], ["night", "Вечер"]];
 const symbols = {
@@ -37,7 +37,6 @@ const zoneTitle = zone => zone.name + " · " + zone.area + " м²";
 
 export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) {
   const {Study,useScene}=createDetails(React);
-  const {Brief}=createChooser({React,asset,saveFile});
   const {Attachments,Worksheet}=createAttachments({React,asset});
   const {createElement: h, useState, useRef, useEffect, Fragment} = React;
   const icon = name => h("svg", {width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true}, h("path",{d:symbols[name]}));
@@ -176,7 +175,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
         tabs.length>1 ? h("div",{className:"gl-switch",role:"group","aria-label":"Материалы объекта"},
           tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>{choose(i);expand(false);}},t[1]+" · "+t[2].length))) :
           h("h3",null,mode==="photos"?id==="autoservice"?"Съёмка на объекте":"Фотографии объекта":isMain?"3D-виды торгового центра":id==="abk"?"Фасад и кабинеты":id==="magnum-1"?"Два ракурса":"Виды по проекту"),
-        mode==="retouched" && h("p",{className:"gl-lead"},"По снимкам ",h("a",{href:property.mapUrl,target:"_blank",rel:"noreferrer",style:{textDecoration:"underline"}},"Яндекс Карт")," за 2025 год · ИИ-ретушь. Вывески могли измениться."),
+        mode==="retouched" && h("p",{className:"gl-lead"},"По снимкам ",h("a",{href:property.mapUrl,target:"_blank",rel:"noreferrer",style:{textDecoration:"underline"}},"Яндекс Карт")," за 2025 год · ИИ-ретушь. Старая реклама убрана."),
         mode==="renders" && !isMain && h("p",{className:"gl-lead"},id==="abk"?"3D-эскизы по фотографии фасада. Расположение кабинетов показано для примера.":id==="magnum-1"?"Примерный план без масштаба. Точные размеры уточним на просмотре.":"Архитектурные визуализации. Вид здания после открытия может отличаться."),
         mode==="renders" && isMain && h("p",{className:"gl-lead"},"Выберите ракурс, чтобы рассмотреть его крупнее.")),
       slides.length>1 && h("button",{type:"button",className:"look-open",onClick:()=>{autoplay(true);set(0)}},
@@ -305,6 +304,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
           !expanded && button("expand","Развернуть план",enlarge))));
   }
 
+  const {Kit, LegalLinks}=createKits({React,asset,saveFile,icon,Modal,ShareButton,vcard});
   function ProposalFiles({zone,project,property}) {
     const [state,set]=useState("");
     const disabled=["word","pdf","slides","zip"].includes(state);
@@ -313,9 +313,15 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
       try {
         const params={zone,project,property,asset,photos:photos[project.id].slice()};
         const basename="Глобус-26А-КП"+(zone?"-"+zone.area+"-м²":"-бланк");
-        const word=()=>import("./river-word.js").then(m=>m.buildProposal(params));
-        const pdf=()=>import("./river-pdf.js").then(m=>m.buildPdf(params));
-        const slides=()=>import("./river-slides.js").then(m=>m.buildSlides(params));
+        const standard=!zone&&!params.photos.length;
+        async function branded(key){
+          const response=await fetch(asset(kitFile(project.id,key).url));
+          if(!response.ok)throw Error("Файл недоступен");
+          return response.blob();
+        }
+        const word=()=>standard?branded("word"):import("./river-word.js").then(m=>m.buildProposal(params));
+        const pdf=()=>standard?branded("pdf"):import("./river-pdf.js").then(m=>m.buildPdf(params));
+        const slides=()=>standard?branded("pptx"):import("./river-slides.js").then(m=>m.buildSlides(params));
         if(kind==="zip") {
           const {r:zip}=await import("./browser-Df4Ca0Bo.js");
           const bytes=async file=>{
@@ -324,6 +330,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
             return new Uint8Array(await data.arrayBuffer());
           };
           const files={
+            ...await collectKit(project.id,asset,[...forms,"excel"]),
             [basename+".docx"]:await bytes(word()),
             [basename+".pdf"]:await bytes(pdf()),
             [basename+".pptx"]:await bytes(slides()),
@@ -343,10 +350,10 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     }
     const fileButton=(kind,label)=>h("button",{disabled,onClick:()=>download(kind)},
       state===kind ? "Готовим…" : label, icon("download"));
-    return h("div",{className:"gl-formats",id:"project-naberezhnaya/proposal"},
-      h("strong",null,zone ? "КП по выбранной зоне" : "Бланк коммерческого предложения"),
+    return h("div",{className:"gl-formats"},
+      h("strong",null,zone ? "КП по выбранной зоне" : "КП по всему объекту"),
       h("div",null,fileButton("pdf","PDF"),fileButton("word","Word"),fileButton("slides","PowerPoint"),fileButton("zip","Комплект ZIP")),
-      h("small",{role:"status"}, disabled && state==="zip" ? "Собираем семь файлов в один архив…" : "В ZIP входят три формата КП, примерный план, вопросы к проекту, лист переговоров и контакты для телефона."),
+      h("small",{role:"status"}, disabled && state==="zip" ? "Собираем документы…" : "В ZIP входят КП, примерный план, договор, оферта и материалы для переговоров."),
       state==="error"&&h("span",{role:"alert"},"Не удалось собрать документы. Повторите попытку или напишите нам."),
       state==="ready"&&h("span",{role:"status"},"Файл подготовлен для скачивания."));
   }
@@ -414,7 +421,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
               h("a",{href:base+"/plan",className:"btn primary"},"Выбрать площадь",icon("grid")),
               h("a",{href:navigation,className:"btn secondary"},"Связаться",icon("send"))),
             h("div",{className:"gl-docs"},
-              h("a",{href:base+"/proposal",className:"gl-inline"},"Скачать КП",icon("download")),
+              h("a",{href:base+"/proposal",className:"gl-inline"},"КП и договор",icon("download")),
               planFile,hasGallery&&h("a",{href:base+"/gallery",className:"gl-inline"},"Галерея",icon("camera")))),
           h("div",{ref:holder,className:"gl-building"},
             detail?h(Study,{scene:detail,choose:pick}):h(Model,modelProps)))),
@@ -440,7 +447,8 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
               h(ShareButton,{key:zone.id,id:project.id,zone,contacts:property})),
             h(Fit,{zone,key:"fit-"+zone?.id}),
             h(ProposalFiles,{zone,property,project,key:zone?.id || "blank"}))),
-        h("div",{className:"field-doc-tools"},h(Brief,{id:project.id}),h("a",{className:"choose-brief",href:asset("Globus-viewing.xlsx"),download:"Глобус-сравнение.xlsx"},"Сравнить расходы · Excel",icon("download"))),h(Attachments,{id:project.id}),h(Worksheet)),
+        h(Attachments,{id:project.id})),
+      h(Kit,{project,property}),
       h(Gallery,{id:project.id,property:project,contacts:property}),
       h("section",{className:"wrap gl-about project-about",id:"project-naberezhnaya/about",tabIndex:-1,"aria-labelledby":"about-title"},
         h("div",{className:"about-heading"},
@@ -469,13 +477,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
           h(Model,{...modelProps,expanded:true})));
   }
 
-  function AbkFiles({project,property}){
-    return h("section",{className:"wrap sv-files abk-files",id:"project-abk/proposal"},
-      h("div",null,h("h2",null,"Материалы об АБК"),h("p",null,"Скачайте презентацию для коллег или заполните лист обсуждения. В нём можно отметить нужное число рабочих мест и вопросы по перепланировке.")),
-      h("div",{className:"sv-file-actions"},h(Brief,{id:project.id}),h("a",{href:asset("Globus-viewing.xlsx"),download:"Глобус-сравнение.xlsx"},"Сравнение · Excel",icon("download")),
-        h("a",{href:asset("Globus-abk.pptx"),download:"Глобус-АБК.pptx"},"Презентация",icon("download")),
-        h(ShareButton,{id:project.id,contacts:property})));
-  }
-  const ProjectStory=createStories({React,asset,Brief,Gallery,Cards,Inquiry,Modal,ShareButton,icon});
-  return {EventPanel,RiverPage,ProjectStory,AbkFiles,Gallery,Attachments,Worksheet};
+  const AbkFiles=Kit;
+  const ProjectStory=createStories({React,asset,Kit,Gallery,Cards,Inquiry,Modal,icon});
+  return {Kit,LegalLinks,EventPanel,RiverPage,ProjectStory,AbkFiles,Gallery,Attachments,Worksheet};
 }

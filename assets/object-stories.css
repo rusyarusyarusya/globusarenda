@@ -76,7 +76,7 @@
   .sv-files {padding:17px}
 }
 @media (prefers-reduced-motion:reduce){
-  .sv-story img {transition:none!important;transform:none!important}
+  .sv-story img:not(.kit-paper) {transition:none!important;transform:none!important}
 }
 .zv-options {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .zv-options .status {margin:0;min-height:38px;}

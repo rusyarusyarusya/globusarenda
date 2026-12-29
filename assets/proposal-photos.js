@@ -80,7 +80,7 @@ export function createAttachments({React, asset, saveFile}) {
     };
     return h("details",{className:"gl-attach"},
       h("summary",null,images.length?"Фото в вашем КП · "+images.length+" из 4":"Добавить свои фотографии в КП"),
-      h("p",null,"Например, снимки с просмотра. Добавьте до четырёх файлов JPG, PNG или WebP по 15 МБ. Фото войдут в скачиваемое КП, в том числе в архиве. Они останутся в этой вкладке до смены объекта или перезагрузки. Сайт их не отправляет и не публикует."),
+      h("p",null,"Например, снимки с просмотра. Добавьте до четырёх файлов JPG, PNG или WebP по 15 МБ. Фото войдут в КП из конструктора и его архив. Готовые бланки в разделе «КП и договор» не изменятся. Они останутся в этой вкладке до смены объекта или перезагрузки. Сайт их не отправляет и не публикует."),
       h("input",{ref:input,type:"file",multiple:true,accept:"image/jpeg,image/png,image/webp",hidden:true,onChange:add}),
       h("div",{className:"gl-uploads"},
         images.map((url,i)=>h("figure",{key:url},

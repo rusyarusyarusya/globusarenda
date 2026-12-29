@@ -2,7 +2,7 @@ import { createMagnum, rooms } from "./magnum-view.js";
 import { createFrame } from "./steel-frame.js";
 import { createFacade } from "./service-facade.js";
 
-export function createStories({React, asset, Brief, Gallery, Cards, Inquiry, Modal, ShareButton, icon}) {
+export function createStories({React, asset, Kit, Gallery, Cards, Inquiry, Modal, icon}) {
   const {createElement:h,useState,useRef,useEffect}=React;
   const Magnum=createMagnum({React,asset});
   const Frame=createFrame({React,icon});
@@ -65,16 +65,6 @@ export function createStories({React, asset, Brief, Gallery, Cards, Inquiry, Mod
         h("div",{className:"sv-model-dialog"},switches(),h(Model))));
   }
 
-  function Handouts({project,auto,property,zone}) {
-    return h("section",{id:"project-"+project.id+"/proposal",className:"wrap sv-files"},
-      h("div",null,h("h2",null,"Материалы для аренды"),
-        h("p",null,auto?"Впишите габариты автомобиля в лист для обсуждения. На просмотре проверьте ширину ворот и место для разворота.":"В КП есть виды фасада и примерный план. На второй странице PDF можно заполнить бланк условий.")),
-      h("div",{className:"sv-file-actions"},
-        [["pdf","КП в PDF"],["pptx","PowerPoint"]].map(([ext,name])=>h("a",{key:ext,href:asset("Globus-"+project.id+"."+ext),
-          download:"Глобус-"+(auto?"автосервис":"Магнум-1")+"."+ext},name,icon("download"))),
-        h(Brief,{id:project.id}),h("a",{href:asset("Globus-viewing.xlsx"),download:"Глобус-сравнение.xlsx"},"Сравнение · Excel",icon("download")),h(ShareButton,{id:project.id,contacts:property,zone})));
-  }
-
   function ProjectStory({project, property, About, aboutOpen}){
     const auto=project.kind==="auto",id=project.id, base="#project-"+id;
     const readZone=()=>auto?null:rooms.find(r=>location.hash===base+"/plan/"+r.area)??null;
@@ -110,16 +100,16 @@ export function createStories({React, asset, Brief, Gallery, Cards, Inquiry, Mod
               h("a",{className:"btn primary",href:base+"/contacts"},auto?"Связаться":"Обсудить аренду",icon("send")),
               h("a",{className:"sv-jump",href:base+(auto?"/facade":"/plan")},icon(auto?"rotate":"grid"),auto?"Рассмотреть в 3D":"План и 3D-тур")),
             h("div",{className:"sv-quick"},
-              h("a",{href:base+"/proposal"},icon("download"),"КП и презентация"),
+              h("a",{href:base+"/proposal"},icon("download"),"КП и договор"),
               h("a",{href:base+"/about"},"О проекте",icon("right")))),
           auto?h(ServiceViews):h("figure",{className:"mag-cover"},
             h("a",{href:base+"/gallery",className:"sv-illustration","aria-label":"Открыть галерею Магнума 1"},
               h("img",{src:asset(project.art),width:1536,height:1024,fetchPriority:"high",alt:"Два входа под арочными козырьками «Магнум» на Набережной, 22А"}),
               h("span",null,icon("camera"),"Галерея",icon("right"))),
-            h("figcaption",null,"По панораме Яндекс Карт, 2025 · ИИ-ретушь")))),
+            h("figcaption",null,"По панораме Яндекс Карт, 2025 · ИИ-ретушь без старой рекламы")))),
       aboutOpen&&h(About,{project}),
       !auto&&h(Magnum,{selected:zone,onSelect:select}),
-      h(Handouts,{project,auto,property,zone}),
+      h(Kit,{project,property,zone}),
       h(Gallery,{id,property:project}),
       h(Inquiry,{project:draft,property,zone,clearZone:()=>select(null)}),
       h(Cards,{project}));

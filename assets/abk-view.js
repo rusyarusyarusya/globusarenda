@@ -63,7 +63,7 @@ export function createAbk({React,About,Inquiry,Files,Cards,Gallery}){
             h("p",null,project.intro),
             h("div",{className:"abk-actions future-actions"},
               h("a",{className:"btn primary",href:path+"format"},"Подобрать офис",icon("arrow")),
-              h("a",{className:"btn choose-brief",href:path+"proposal"},"PDF и презентация"))),
+              h("a",{className:"btn choose-brief",href:path+"proposal"},"КП и договор"))),
           h("div",{ref,className:"dv-abk"},h(Study,{scene,choose:pick,format:choice})))),
       aboutOpen&&h(About,{project}),
       h("section",{className:"wrap abk-format",id:"project-abk/format","aria-labelledby":"abk-title"},

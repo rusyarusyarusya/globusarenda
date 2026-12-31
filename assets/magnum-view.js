@@ -188,8 +188,8 @@ export function createMagnum({React,asset}) {
   const tool = (name,label,onClick,disabled=false) =>
     h("button",{type:"button",title:label,"aria-label":label,onClick,disabled},icon(name));
 
-  return function Magnum({selected,onSelect}) {
-    const [model,setModel]=useState(false), [pose,setPose]=useState(overview), [zoom,setZoom]=useState(1);
+  return function Magnum({selected,onSelect,hero=false}) {
+    const [model,setModel]=useState(hero), [pose,setPose]=useState(overview), [zoom,setZoom]=useState(1);
     const viewport=useRef(null), frame=useRef(0), drag=useRef(null);
     const active=rooms.find(r=>r.area===selected?.area);
     const p=camera(pose,model);
@@ -249,7 +249,7 @@ export function createMagnum({React,asset}) {
     },[playing,stop]);
     const settled=!touring && Math.abs(angle)===18;
     useEffect(()=>{
-      if(model && !settled && zoom>1) return;
+      if(hero || (model && !settled && zoom>1)) return;
       const el=viewport.current;
       const [x,y]=active?p(active.x+active.width/2,410):[720,480];
       el.scrollLeft = el.scrollWidth*x/1440 - el.clientWidth/2;
@@ -266,7 +266,7 @@ export function createMagnum({React,asset}) {
       role:"button",tabIndex:0,"aria-pressed":active===room,
       "aria-label":room.name+", "+room.area+" м²",
       onKeyDown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(room);}},
-      onClick:()=>choose(room),
+      onClick:e=>{if(!hero || !drag.current?.moved || e.detail===0)choose(room);},
     });
     const back=()=>go(((stop??0)+tour.length-1)%tour.length);
     const next=()=>go(((stop??-1)+1)%tour.length);
@@ -285,13 +285,57 @@ export function createMagnum({React,asset}) {
         "aria-label":playing?"Пауза в 3D-туре":touring?"Продолжить 3D-тур":"Начать 3D-тур"},
         icon(playing?"pause":"play"),!touring&&h("span",null,"3D-тур")),
       h("div",{className:"mag-stop","aria-live":"polite","aria-atomic":true},
-        h("strong",null,touring?tour[stop][0]:"Входы и залы"),
-        h("b",{"aria-hidden":true},touring?["Два входа","Зал 80 м²","Зал 30 м²","Ozon"][stop]:"3D-тур"),
+        h("strong",null,touring?tour[stop][0]:hero?(active?active.name+" · ≈ "+active.area+" м²":"Поверните модель"):"Входы и залы"),
+        h("b",{"aria-hidden":true},touring?["Два входа","Зал 80 м²","Зал 30 м²","Ozon"][stop]:hero&&active?"≈ "+active.area+" м²":"3D-тур"),
         h("small",null,touring?"Ракурс "+(stop+1)+" из "+tour.length:"4 ракурса · 17 с")),
       h("div",{className:"mag-steps"},
         tool("back","Предыдущий ракурс",back),
         tool("next","Следующий ракурс",next),
         touring&&tool("close","Завершить тур",()=>close())));
+    const scene=h("svg",{viewBox:hero?"0 48 1440 868":"0 0 1440 960",role:"group",
+      "aria-label":"Примерный план. Два входа с фасада. Справа работает пункт выдачи Ozon. Санузел в задней части здания."},
+      model && drawCutaway(h,p,angle,stop,active),rooms.map(hit));
+    if(hero) {
+      const aim=(a,ms)=>{
+        if(touring){play(false);setStop(null);}
+        move([Math.max(-27,Math.min(27,a)),...overview.slice(1)],ms);
+      };
+      const orbit=e=>{
+        const d=drag.current;
+        if(!d || d.id!==e.pointerId || !e.buttons)return;
+        const dx=e.clientX-d.start;
+        if(!d.moved && Math.abs(dx)<6)return;
+        if(!d.moved){
+          e.currentTarget.setPointerCapture(e.pointerId);
+          d.moved=true;
+        }
+        aim(d.angle-72*dx/d.width,0);
+      };
+      return h("div",{className:"mag-figure mag-hero",role:"group","aria-label":"Магнум 1 · 3D-обзор",
+          onKeyDown:e=>{if(touring&&e.key==="Escape")close();}},
+        h("div",{className:"mag-angles"},
+          h("strong",null,icon("rotate"),"Примерный план"),
+          h("div",{role:"group","aria-label":"Ракурс модели"},
+            [[-18,"Слева"],[0,"Прямо"],[18,"Справа"]].map(([a,label])=>
+              h("button",{key:a,type:"button","aria-pressed":!touring && angle===a,onClick:()=>aim(a,480)},label)))),
+        h("div",{className:"mag-orbit",tabIndex:0,role:"group","aria-label":"Повернуть модель перетаскиванием или стрелками влево и вправо",
+          onKeyDown:e=>{
+            if(!["ArrowLeft","ArrowRight","Home"].includes(e.key))return;
+            e.preventDefault();
+            aim(e.key==="Home"?overview[0]:angle+(e.key==="ArrowLeft"?-6:6),0);
+          },
+          onPointerDown:e=>{
+            if(e.button!==0||!e.isPrimary)return;
+            drag.current={id:e.pointerId,start:e.clientX,width:e.currentTarget.clientWidth,angle,moved:false};
+          },
+          onPointerMove:orbit,
+          onPointerUp:e=>{
+            if(drag.current?.id===e.pointerId)drag.current=drag.current.moved?{moved:true}:null;
+          },
+          onPointerCancel:()=>drag.current=null
+        },scene),
+        guide);
+    }
     const view = h("div",{className:"mag-figure",onKeyDown:e=>{
       if(touring&&e.key==="Escape")close();
     }},
@@ -320,8 +364,7 @@ export function createMagnum({React,asset}) {
         onPointerUp:()=>drag.current=null,onPointerCancel:()=>drag.current=null,
       },h("div",{className:"mag-scene",key:String(model),style:{width:(100*zoom)+"%"}},
         !model && h("img",{src:plan,alt:"",draggable:false}),
-        h("svg",{viewBox:"0 0 1440 960",role:"group","aria-label":"Примерный план. Два входа с фасада. Справа работает пункт выдачи Ozon. Санузел в задней части здания."},
-          model && drawCutaway(h,p,angle,stop,active),rooms.map(hit)))),
+        scene)),
       guide,
       h("div",{className:"mag-caption"},h("span",null,model?"Примерный план":"Без масштаба"),
         h("a",{href:plan,download:"Магнум-1-примерный-план.svg"},icon("download"),"Скачать SVG")));

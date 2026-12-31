@@ -18,13 +18,13 @@ const symbols={
   joined:"M9 4H3v16h6M15 4h6v16h-6M7 12h10m-3-3 3 3-3 3M10 9l-3 3 3 3"
 };
 
-export function createAbk({React,About,Inquiry,Files,Cards,Gallery}){
+export function createAbk({React,About,Inquiry,Files,Cards,Gallery,Preview}){
   const {createElement:h,useState,useEffect}=React;
   const {Study,useScene}=createDetails(React);
   const icon=(id,size=19)=>h("svg",{width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",
     strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},h("path",{d:symbols[id]}));
 
-  return function AbkPage({project,property,aboutOpen,galleryOpen}){
+  return function AbkPage({project,property,aboutOpen}){
     const [scene,pick,ref]=useScene("abk");
     const [choice,setChoice]=useState(()=>officeViews.includes(scene)?scene:"joined");
     const [people,count]=useState(""),[extras,extra]=useState([]);
@@ -63,7 +63,8 @@ export function createAbk({React,About,Inquiry,Files,Cards,Gallery}){
             h("p",null,project.intro),
             h("div",{className:"abk-actions future-actions"},
               h("a",{className:"btn primary",href:path+"format"},"Подобрать офис",icon("arrow")),
-              h("a",{className:"btn choose-brief",href:path+"proposal"},"КП и договор"))),
+              h("a",{className:"btn choose-brief",href:path+"proposal"},"КП и договор")),
+            h(Preview,{id:project.id})),
           h("div",{ref,className:"dv-abk"},h(Study,{scene,choose:pick,format:choice})))),
       aboutOpen&&h(About,{project}),
       h("section",{className:"wrap abk-format",id:"project-abk/format","aria-labelledby":"abk-title"},
@@ -87,7 +88,7 @@ export function createAbk({React,About,Inquiry,Files,Cards,Gallery}){
           h("a",{href:path+"contacts",onClick:draft,className:"btn primary"},"Подготовить запрос",icon("arrow")),
           h("p",null,"Перенесём пожелания в черновик. Состав блока и перепланировку согласуем до начала работ. Дата открытия пока не назначена."))),
       h(Files,{project,property}),
-      galleryOpen&&h(Gallery,{id:project.id,property:project,contacts:property}),
+      h(Gallery,{id:project.id,property:project,contacts:property}),
       h(Inquiry,{project,property,office}),
       h(Cards,{project}));
   };

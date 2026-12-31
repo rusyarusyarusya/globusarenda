@@ -1,0 +1,91 @@
+/* Small on-page previews keep the interactive model in the main view. */
+.photo-rail {
+  display:flex;align-items:center;gap:14px;
+  width:fit-content;max-width:100%;margin-top:clamp(15px,1.5vw,26px);
+  color:inherit;text-align:left;line-height:1.26;isolation:isolate;
+}
+.photo-frames{display:flex;align-items:center;flex:none;gap:5px}
+.photo-frames button {
+  position:relative;display:block;border-radius:12px;overflow:hidden;background:#dde5ee;
+  width:clamp(74px,6.45vw,118px);aspect-ratio:1.32;box-shadow:0 2px 9px #0002;
+  border:2px solid #fff;cursor:zoom-in;
+}
+.photo-frames button:only-child {width:clamp(110px,10vw,175px);aspect-ratio:1.92}
+.photo-frames button:has(~button:nth-child(3)),.photo-frames:has(button:nth-child(3)) button {width:clamp(61px,5.1vw,99px);aspect-ratio:1.02}
+.photo-frames img {display:block;width:100%;height:100%;object-fit:cover}
+.photo-frames button:focus-visible,.photo-rail a:focus-visible {outline:3px solid #008aa1;outline-offset:3px}
+.photo-rail a {display:flex;align-items:center;gap:8px;min-height:50px;text-decoration:none;color:inherit}
+.photo-rail strong,.photo-rail small{display:block;line-height:1.28;text-align:left}
+.photo-rail a strong {font-size:clamp(15px,1.08vw,20px);font-weight:780;letter-spacing:-.02em}
+.photo-rail a small{font-size:clamp(12px,.86vw,15px);margin-top:4px;color:inherit;opacity:.85;font-weight:550}
+.photo-rail a svg{flex:none;width:17px}
+.photo-rail a:hover strong {text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+ html:not([data-motion=off]) .photo-frames img{transition:transform .3s}
+ .photo-frames button:hover img{transform:scale(1.09)}
+}
+.showcase .intro:has(.photo-rail){padding-block:clamp(30px,3vw,70px)}
+.showcase .intro .photo-rail{margin-top:16px}
+.photo-rail[data-property=autoservice]{color:white}
+.photo-rail[data-property=autoservice] .photo-frames button {border-color:#fff5}
+.abk-page[data-light=evening] .photo-rail {color:#fff}
+.gl-gallery[data-project] .gl-tiles>button{min-width:0}
+.gl-gallery[data-project] .gl-tiles[data-mode=study]{gap:14px}
+.gl-gallery[data-project] .gl-tiles[data-mode=study] img{width:100%;aspect-ratio:16/9}
+.gl-gallery[data-project=autoservice] .gl-tiles[data-mode=study] {grid-template-columns:1.9fr 1fr 1fr}
+.gl-gallery[data-project=autoservice] .gl-tiles[data-mode=study] button:not(:first-child) img {aspect-ratio:4/5}
+.gl-gallery[data-project=autoservice] .gl-tiles[data-mode=study] button:first-child {grid-column:auto;aspect-ratio:auto}
+.gl-gallery[data-project=autoservice] .gl-tiles[data-mode=study] button:first-child img {position:absolute;inset:0;object-position:62% 50%}
+.gl-gallery[data-project=autoservice] .gl-tiles[data-mode=renders]{max-width:100%;grid-template-columns:1fr}
+.gl-gallery[data-project=autoservice] .gl-tiles[data-mode=renders] button {background:#24292e}
+.gl-gallery[data-project=autoservice] .gl-tiles[data-mode=renders] img {aspect-ratio:3.1;object-fit:contain}
+.gl-gallery[data-project=abk] .gl-tiles[data-mode=study][data-count="2"]{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}
+.gl-gallery[data-project=abk] .gl-tiles[data-mode=study] button:first-child img{object-position:72% 50%}
+.gl-gallery[data-project=abk] .gl-tiles[data-mode=study] button:last-child img{position:absolute;inset:0}
+.gl-gallery[data-project=abk] .gl-tiles[data-mode=study][data-count="1"] button{aspect-ratio:1.5}
+.gl-gallery[data-project] .gl-tiles[data-mode=study][data-count="1"]{grid-template-columns:1fr}
+.gl-gallery[data-project] .gl-tiles[data-mode=study][data-count="1"] img {aspect-ratio:2.5;object-position:50% 62%}
+.study-detail {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}
+.study-detail strong{font-weight:770;font-size:clamp(20px,1.5vw,27px);letter-spacing:-.025em}
+.study-detail p{font-weight:480;font-size:clamp(15px,1.15vw,19px);line-height:1.55;margin:7px 0 0;max-width:73ch;color:#425665}
+.study-detail .gl-inline{flex:none;background:var(--project-panel,#e9f1fa);padding:12px 18px;border-radius:15px}
+.gl-gallery[data-project] .gl-switch button {white-space:normal;line-height:1.25}
+@media(max-width:1060px){
+ .photo-rail {gap:11px}
+ .photo-rail a{gap:5px}
+ .photo-frames button{width:62px;border-radius:10px}
+ .photo-frames:has(button:nth-child(3)) button{width:50px}
+ .photo-rail a strong{font-size:15px}
+ .photo-rail a small{font-size:12px}
+ .photo-rail a svg{width:15px}
+ .gl-gallery[data-project=autoservice] .gl-tiles[data-mode=study]{grid-template-columns:1.6fr 1fr 1fr}
+}
+@media(max-width:730px){
+ .photo-rail{margin-top:13px}
+ .showcase .intro:has(.photo-rail){padding-block:23px 15px}
+ .study-detail{display:grid;justify-items:start;gap:12px}
+ .gl-gallery[data-project=autoservice] .gl-tiles[data-mode=study] {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .gl-gallery[data-project=autoservice] .gl-tiles[data-mode=study] button:first-child {grid-column:1/-1;aspect-ratio:16/9}
+ .gl-gallery[data-project=autoservice] .gl-tiles[data-mode=renders] img{aspect-ratio:1.3}
+ .gl-gallery[data-project=abk] .gl-tiles[data-mode=study][data-count="2"]{grid-template-columns:1fr;gap:12px}
+ .gl-gallery[data-project=abk] .gl-tiles[data-mode=study] button:last-child {aspect-ratio:1.52}
+ .gl-gallery[data-project] .gl-tiles[data-mode=study][data-count="1"] img {aspect-ratio:1.52}
+ .gl-gallery[data-project]:not([data-project="globus"]) .gl-tiles[data-mode=retouched]{grid-template-columns:1fr}
+}
+@media(max-width:440px){
+ .photo-rail a svg{display:none}
+ .photo-rail a{min-height:44px}
+ .photo-frames:has(button:nth-child(3)) button{width:clamp(43px,13vw,58px)}
+ .photo-frames button{width:16vw;min-height:44px}
+ .photo-frames button:only-child{width:28vw}
+ .photo-rail a strong{font-size:14px}
+ .photo-rail a small{font-size:11px}
+}
+.photo-rail[data-property=abk] button:first-child img{object-position:87% 50%}
+.photo-rail[data-property=autoservice] button:first-child img{object-position:40% 50%}
+@media(max-width:820px){
+ .sv-story[data-kind=magnum] .photo-rail{grid-row:5;margin-block:8px}
+}
+@media(min-width:1061px) and (max-width:1119px){
+ header[data-site=auto] .bar .rental-head>svg{display:none}
+}

@@ -2,7 +2,7 @@ import { createMagnum, rooms } from "./magnum-view.js";
 import { createWorkshop } from "./workshop.js";
 import { createStay } from "./rental-options.js";
 
-export function createStories({React, asset, Kit, Gallery, Cards, Inquiry, Modal, icon}) {
+export function createStories({React, asset, Kit, Gallery, Preview, Cards, Inquiry, Modal, icon}) {
   const {createElement:h,useState,useRef,useEffect}=React;
   const Magnum=createMagnum({React,asset});
   const Model=createWorkshop({React,icon});
@@ -14,7 +14,7 @@ export function createStories({React, asset, Kit, Gallery, Cards, Inquiry, Modal
     const media=useRef(null);
     useEffect(()=>{
       function sync(){
-        if (/^#project-autoservice\/(?:video|gallery|garage|facade)(?:\/|$)/.test(location.hash)) {
+        if (/^#project-autoservice\/(?:video|garage|facade)(?:\/|$)/.test(location.hash)) {
           history.replaceState(history.state,"",base+"workshop");
           requestAnimationFrame(()=>media.current?.scrollIntoView({block:"center",behavior:"instant"}));
         }
@@ -98,17 +98,14 @@ export function createStories({React, asset, Kit, Gallery, Cards, Inquiry, Modal
               h("a",{className:"sv-jump"+(auto?" stay-link":""),href:base+(auto?"/stay":"/plan")},icon(auto?"right":"grid"),auto?"Проживание бригады":"План и 3D-тур")),
             h("div",{className:"sv-quick"},
               h("a",{href:base+"/proposal"},icon("download"),"КП и договор"),
-              h("a",{href:base+"/about"},"О проекте",icon("right")))),
-          auto?h(ServiceViews):h("figure",{className:"mag-cover"},
-            h("a",{href:base+"/gallery",className:"sv-illustration","aria-label":"Открыть галерею Магнума 1"},
-              h("img",{src:asset(project.art),width:1536,height:1024,fetchPriority:"high",alt:"Два входа под арочными козырьками «Магнум» на Набережной, 22А"}),
-              h("span",null,icon("camera"),"Галерея",icon("right"))),
-            h("figcaption",null,"По панораме Яндекс Карт, 2025 · ИИ-ретушь без старой рекламы")))),
+              h("a",{href:base+"/about"},"О проекте",icon("right"))),
+            h(Preview,{id})),
+          auto?h(ServiceViews):h(Magnum,{hero:true,selected:zone,onSelect:select}))),
       aboutOpen&&h(About,{project}),
       auto&&h(Stay,{onPrepare:prepare}),
       !auto&&h(Magnum,{selected:zone,onSelect:select}),
       h(Kit,{project,property,zone}),
-      h(Gallery,{id,property:project}),
+      h(Gallery,{id,property:project,contacts:property}),
       h(Inquiry,{project:draft,property,zone,team:auto?{summary:topic==="Проживание бригады"?crew:"",topic,select:setTopic}:null,clearZone:()=>select(null)}),
       h(Cards,{project}));
   }

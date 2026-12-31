@@ -8,7 +8,7 @@ import { createStories } from "./object-stories.js";
 import { projects } from "./projects.js";
 import { publicLink } from "./public-link.js";
 import { createAttachments } from "./proposal-photos.js";
-import { photos, published, retouched, illustrations, yandexPhotos, yandexWidget } from "./media.js";
+import { photos, published, retouched, studies, slideType, illustrations, yandexPhotos, yandexWidget } from "./media.js";
 
 import {zones,briefFile} from "./choices.js";
 
@@ -150,15 +150,16 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
   }
 
   const Look=createLook({React,asset,button,Modal});
-  const {Arrival,Square}=createArrival({React,asset,icon,Look});
+  const {Arrival,Square,Preview}=createArrival({React,asset,icon,Look});
   function Gallery({id, property, contacts=property}) {
     const isMain = id === "globus";
     const real = published[id] ?? [];
     const restored = retouched[id] ?? [];
     const renders = illustrations[id] ?? [];
     const tabs = [
-      ...(restored.length ? [["retouched","Фасад",restored]] : []),
       ...(real.length ? [["photos","Фотографии",real]] : []),
+      ...(restored.length ? [["retouched","По фото",restored]] : []),
+      ...(studies[id]?.length ? [["study",id==="autoservice"?"По фото и видео":"По фото",studies[id]]] : []),
       ...(renders.length ? [["renders",isMain?"Эскизы и 3D":id==="magnum-1"?"План в 3D":"Визуализации",renders]] : []),
     ];
     const [tab, choose] = useState(0);
@@ -171,11 +172,11 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const shown = all ? slides : slides.slice(0,limit);
     const move = step => set(index => (index + slides.length + step) % slides.length);
     const img = slide => h("img",{src:asset(slide[0]),loading:"lazy",alt:slide[1],decoding:"async", draggable:false});
-    const label = mode==="renders"&&isMain&&slides[current]?.[0]==="zav-delivery.webp" ? "Реконструкция" : mode==="retouched" ? "ИИ-ретушь" : mode==="photos" ? id==="autoservice"?"Кадр":"Фотография" : "Визуализация";
+    const label = mode==="renders"&&slides[current]?.[0]!=="zav-delivery.webp" ? "Визуализация" : slideType(slides[current]?.[0]);
     const active = slides[current];
-    return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
+    return h("section",{className:"wrap gl-gallery","data-project":id,id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
-        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Автосервис":id==="abk"?"Бизнес-центр АБК":id==="magnum-1"?"Фасад и входы":property.name),
+        h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Автосервис и стоянка":id==="abk"?"Бизнес-центр АБК":id==="magnum-1"?"Фасад и входы":property.name),
         (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts}),
         id==="abk"&&h("a",{className:"gl-inline",href:"#project-abk/facade",onClick:revisitStudy},icon("rotate"),"Фасад в 3D")),
 
@@ -184,14 +185,20 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
           tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>{choose(i);expand(false);}},t[1]+" · "+t[2].length))) :
           h("h3",null,mode==="photos"?id==="autoservice"?"Съёмка на объекте":"Фотографии объекта":isMain?"3D-виды торгового центра":id==="abk"?"Фасад и кабинеты":id==="magnum-1"?"Два ракурса":"Виды по проекту"),
         mode==="photos" && isMain && h("p",{className:"gl-lead"},"Фотографии с ИИ-ретушью. Детали окружения могут отличаться."),
+        mode==="study" && h("p",{className:"gl-lead"},id==="autoservice"?"Стоянка — ИИ-реконструкция по фото. Бокс и комната — кадры из видео с ИИ-ретушью.":id==="abk"?"ИИ-реконструкции по фотографиям. Детали фасада и отделки могут отличаться.":"ИИ-реконструкция по снимку со стройки. Вид объекта мог измениться."),
         mode==="retouched" && h("p",{className:"gl-lead"},"По снимкам ",h("a",{href:property.mapUrl,target:"_blank",rel:"noreferrer",style:{textDecoration:"underline"}},"Яндекс Карт")," за 2025 год · ИИ-ретушь. Старая реклама убрана."),
-        mode==="renders" && !isMain && h("p",{className:"gl-lead"},id==="abk"?"3D-эскизы по фотографии фасада. Расположение кабинетов показано для примера.":id==="magnum-1"?"Примерный план без масштаба. Точные размеры уточним на просмотре.":"Архитектурные визуализации. Вид здания после открытия может отличаться."),
+        mode==="renders" && !isMain && h("p",{className:"gl-lead"},id==="autoservice"?"Примерная схема. Расстановка оборудования условная.":id==="abk"?"3D-эскизы по фотографии фасада. Расположение кабинетов показано для примера.":id==="magnum-1"?"Примерный план без масштаба. Точные размеры уточним на просмотре.":"Архитектурные визуализации. Вид здания после открытия может отличаться."),
         mode==="renders" && isMain && h("p",{className:"gl-lead"},"Выберите ракурс, чтобы рассмотреть его крупнее.")),
       slides.length>1 && h("button",{type:"button",className:"look-open",onClick:()=>{autoplay(true);set(0)}},
         h("svg",{width:14,height:14,viewBox:"0 0 14 14",fill:"currentColor","aria-hidden":true},h("path",{d:"M2 1v12l10-6Z"})),"Смотреть все · "+slides.length),
       h("div",{className:"gl-tiles","data-mode":mode,"data-count":Math.min(limit,shown.length)},
         shown.map((slide,i)=>h("button",{"data-image":slide[0],key:slide[0],onClick:()=>{autoplay(false);set(i)},"aria-label":"Увеличить · "+slide[1]},
           img(slide),h("span",null,slide[0]==="zav-street.webp"?"Вид с улицы · архив":slide[0]==="zav-delivery.webp"?"Ворота · реконструкция":slide[1],icon("expand"))))),
+      mode==="study" && id!=="autoservice" && h("div",{className:"study-detail"},
+        h("div",null,h("strong",null,id==="abk"?"Один кабинет или офисный блок":"От проёма до витрины"),
+          h("p",null,id==="abk"?"Вдоль коридора расположены отдельные кабинеты. Расскажите, сколько человек в команде, и мы обсудим, какие помещения можно объединить.":"На снимке со стройки видны стойки в угловом проёме. Посмотрите в 3D, какое остекление предусмотрено проектом.")),
+        h("a",{href:id==="abk"?"#project-abk/format":"#project-naberezhnaya/corner",className:"gl-inline"},
+          id==="abk"?"Подобрать офис":"Сравнить в 3D",icon("right"))),
       slides.length>limit && h("button",{className:"gl-more","aria-expanded":all,onClick:()=>expand(!all)},all ? "Свернуть галерею" : "Показать все кадры · "+slides.length,icon(all?"minus":"plus")),
       isMain && h(Square),
       isMain && h(Sources,{property}),
@@ -423,7 +430,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
       h("section",{className:"gl-hero","data-night":!detail&&view==="night",id:"project-overview"},
         h("div",{className:"wrap"},
           h("div",{className:"gl-intro"},
-            h("span",{className:"gl-badge"},h("i",null),"Скоро открытие"),
+            h("span",{className:"gl-badge"},h("i",null),"Подготовка к открытию"),
             h("h1",null,project.name),
             h("a",{href:base+"/about",className:"gl-location"},icon("pin"),"Надым, ул. Набережная им. Оруджева, 26А"),
             h("p",null,project.intro),
@@ -432,7 +439,8 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
               h("a",{href:navigation,className:"btn secondary"},"Связаться",icon("send"))),
             h("div",{className:"gl-docs"},
               h("a",{href:base+"/proposal",className:"gl-inline"},"КП и договор",icon("download")),
-              planFile,hasGallery&&h("a",{href:base+"/gallery",className:"gl-inline"},"Галерея",icon("camera")))),
+              planFile),
+            hasGallery&&h(Preview,{id:project.id})),
           h("div",{ref:holder,className:"gl-building"},
             detail?h(Study,{scene:detail,choose:pick}):h(Model,modelProps)))),
       h("section",{className:"wrap gl-plan",id:"project-naberezhnaya/plan"},
@@ -474,7 +482,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
           }},copied?"Адрес скопирован":"Скопировать адрес")),
         h("div",{className:"gl-address-facts"},
           h("div",null,h("h3",null,"Вход с Набережной"),h("p",null,"По проекту из тамбура посетители попадают в холл площадью 138,10 м². Слева кафе, справа зал магазина.")),
-          h("div",null,h("h3",null,"Две парковки на 27 мест"),h("p",null,"На примерном плане участка предусмотрены парковки на 20 и 7 машин. Со стороны Набережной отмечена остановка общественного транспорта.")),
+          h("div",null,h("h3",null,"27 парковочных мест по проекту"),h("p",null,"На примерном плане участка предусмотрены парковки на 20 и 7 машин. Со стороны Набережной отмечена остановка общественного транспорта.")),
           h("div",null,h("h3",null,"Раздельная загрузка"),h("p",null,"Для кафе и магазина запроектированы отдельные места приёма поставок под общим навесом площадью 219,19 м².")),
           h("div",{className:"gl-links"},external(openMap+"auto","На машине"),external(openMap+"pd","Пешком"),external(openMap+"mt","На транспорте"))),
         h("a",{href:navigation,className:"btn primary"},"Связаться",icon("send"))),
@@ -488,6 +496,6 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
   }
 
   const AbkFiles=Kit;
-  const ProjectStory=createStories({React,asset,Kit,Gallery,Cards,Inquiry,Modal,icon});
-  return {Arrival,Kit,LegalLinks,EventPanel,RiverPage,ProjectStory,AbkFiles,Gallery,Attachments,Worksheet};
+  const ProjectStory=createStories({React,asset,Kit,Gallery,Preview,Cards,Inquiry,Modal,icon});
+  return {Arrival,Preview,Kit,LegalLinks,EventPanel,RiverPage,ProjectStory,AbkFiles,Gallery,Attachments,Worksheet};
 }

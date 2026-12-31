@@ -1,6 +1,6 @@
 // The photo stage shares only the owner's public images with the gallery.
 // Per-visitor proposal attachments stay on the visitor's device.
-import {published} from './media.js';
+import {published,primaryViews,slideType,viewInfo} from './media.js';
 
 export function createArrival({React,asset,icon,Look}){
   const {createElement:h,useState,useRef}=React;
@@ -42,6 +42,25 @@ export function createArrival({React,asset,icon,Look}){
       full&&h(Look,{slides,index,move,set:value=>value===null?open(false):select(value),label:"Фото",startShow:false}));
   }
 
+  // The same full-screen viewer serves the hero and the detailed galleries.
+  function Preview({id}){
+    const [index,set]=useState(null);
+    const slides=primaryViews(id);
+    if(!slides.length)return null;
+    const move=step=>set(i=>(i+step+slides.length)%slides.length);
+    const {title,source}=viewInfo[id];
+    const target=id==="globus"?"#photos":"#project-"+id+"/gallery";
+    return h(React.Fragment,null,
+      h("div",{className:"photo-rail","data-property":id,role:"group","aria-label":"Снимки объекта"},
+        h("div",{className:"photo-frames"},
+          slides.slice(0,3).map(([src,name],i)=>h("button",{type:"button",key:src,"aria-label":"Увеличить · "+name,
+            "aria-haspopup":"dialog",onClick:()=>set(i)},
+            h("img",{src:asset(src),alt:name,decoding:"async",draggable:false})))),
+        h("a",{href:target,"aria-label":title+" · открыть галерею"},
+          h("span",null,h("strong",null,title),h("small",null,source)),icon("right"))),
+      index!==null&&h(Look,{slides,index,set,move,label:slideType(slides[index][0]),startShow:false}));
+  }
+
   function Square(){
     const items=[
       ["parking","Парковка у входа","Перед торговым центром много парковочных мест. Покупателям удобно заехать по пути домой и донести покупки до машины."],
@@ -59,5 +78,5 @@ export function createArrival({React,asset,icon,Look}){
         h("span",null,h("svg",{width:23,height:23,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},h("path",{d:paths[id]}))),
         h("h4",null,title),h("p",null,info)))));
   }
-  return {Arrival,Square};
+  return {Arrival,Square,Preview};
 }

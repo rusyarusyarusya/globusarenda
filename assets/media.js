@@ -3,7 +3,10 @@
 // Фотографии для 3D служат только ориентиром. Модели и рендеры идут в illustrations.
 // Each key is a project id. The same viewer serves all five properties.
 export const published = {
-  globus: [],
+  globus: [
+    ["zav-entry.webp","Главный вход","Фото с ИИ-ретушью. Ориентиры — красный козырёк, вывески Globus и «Монетки». Перед входом просторная парковка."],
+    ["zav-street.webp","Вид с Заводской","Архивное фото с ИИ-ретушью. Фасад до появления вывесок «Монетки». На площадке перед ТЦ есть лавочки."],
+  ],
   naberezhnaya: [],
   "magnum-1": [],
   autoservice: [],
@@ -36,6 +39,7 @@ export const illustrations = {
     ["view-shop.webp", "Супермаркет", "Вход в «Монетку» в конце коридора, за свободным помещением."],
     ["view-space.webp", "Торговое помещение", "Вид со стороны витрины. Фактические размеры уточним при просмотре."],
     ["view-dock.webp", "Зона погрузки", "Ворота находятся в крайнем правом выступе здания."],
+    ["zav-delivery.webp", "Ворота для разгрузки", "Реконструкция по снимку с помощью ИИ. Детали проёмов могут отличаться. Время заезда и габариты согласуйте до поставки."],
   ],
   naberezhnaya: [
     ["river-front.webp", "Главный фасад", "Вход с Набережной ведёт в общий холл. Слева запланированы витрины кафе."],
@@ -47,3 +51,8 @@ export const illustrations = {
 
 export const yandexPhotos = "https://yandex.ru/maps/org/globus/90152552865/gallery/";
 export const yandexWidget = "https://yandex.ru/map-widget/v1/?ol=biz&oid=90152552865&z=17";
+
+// Built-in shots are printed in the standard branded file already.
+export function hasAddedPhotos(id) {
+  return photos[id]?.some(([path])=>/^(?:blob:|data:|local-)/.test(path));
+}

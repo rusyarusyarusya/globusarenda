@@ -83,7 +83,7 @@ async function mw(property, answers) {
         Q(X("Между «Тундрой» и входом в\u00a0продуктовый магазин.",11),8),
         Q(Z(site+"#plan","Посмотреть в 3D",10,J,true))
       ],TC,14,13),
-      $(Y-3570,[center(hero),Q(X(coverPhoto?"Фотография объекта":"3D-визуализация фасада",9,true),0,uw)],coverPhoto?light:TC,7,4)
+      $(Y-3570,[center(hero),Q(X(coverPhoto?(/ИИ-ретуш/.test(coverPhoto.caption)?"Фото с ИИ-ретушью":"Фотография объекта"):"3D-визуализация фасада",9,true),0,uw)],coverPhoto?light:TC,7,4)
     ]),
     aw(14),
     cw([fw,fw],[
@@ -123,7 +123,7 @@ async function mw(property, answers) {
     ...publicPage(++no,visit.heading,address),
     cw([Y-2750,2750],[
       $(Y-2750,[
-        Q(ow("Яндекс Карты",TC),7),
+        Q(ow("Галерея объекта",TC),7),
         Q(X(visit.galleryTitle,18,true,ew),7),
         Q(X(visit.galleryText,11,false,ew),10),
         Q(Z(visit.gallery,visit.galleryLink,11,TC,true))

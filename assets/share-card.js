@@ -65,6 +65,14 @@ export async function renderCard({id, zone, contacts, asset}) {
     c.clip();
     c.drawImage(facade,0,70,1536,572,60,355,960,357);
     c.restore();
+  } else if (photo && cover[0]==="zav-entry.webp") {
+    const k=Math.max(960/photo.naturalWidth,411/photo.naturalHeight);
+    const w=photo.naturalWidth*k, h=photo.naturalHeight*k;
+    c.save();
+    rect(60,345,960,411,24,"#fff");
+    c.clip();
+    c.drawImage(photo,540-w/2,345+(411-h)*.70,w,h);
+    c.restore();
   } else if (photo) {
     const k=Math.min(952/photo.naturalWidth,352/photo.naturalHeight);
     const w=Math.round(photo.naturalWidth*k), h=Math.round(photo.naturalHeight*k);
@@ -76,14 +84,14 @@ export async function renderCard({id, zone, contacts, asset}) {
     c.restore();
   } else if (river) c.drawImage(facade,14,207,1052,631);
   else c.drawImage(facade,-48,263,1176,530);
-  line(abk?"3D-эскиз фасада по фотографии":magnum?"По панораме Яндекс Карт, 2025 · ИИ-ретушь":auto?"Примерная схема · 3D":photo ? cover[1] : river ? "3D по проекту" : "3D-визуализация",1016,756,23,600,ink,950,"right");
+  line(abk?"3D-эскиз фасада по фотографии":magnum?"По панораме Яндекс Карт, 2025 · ИИ-ретушь":auto?"Примерная схема · 3D":photo ? cover[1]+(cover[0].startsWith("zav-")?" · ИИ-ретушь":"") : river ? "3D по проекту" : "3D-визуализация",1016,784,22,600,ink,950,"right");
 
   rect(0,795,1080,555,[48,48,0,0],ink);
-  const heading = abk ? "Офис под вашу команду" : zone ? zone.name+" · ≈ "+zone.area+" м²" : auto?"Работа и проживание в Надыме":magnum?"Свободная часть рядом с Ozon":river ? "Обсудим аренду заранее" : "Две зоны на примерном плане";
+  const heading = abk ? "Офис под вашу команду" : zone ? zone.name+" · ≈ "+zone.area+" м²" : auto?"Работа и проживание в Надыме":magnum?"Свободная часть рядом с Ozon":river ? "Обсудим аренду заранее" : "Место встречи на Заводской";
   line(heading,60,899,64,800,"white");
   const note = abk?"Объединение кабинетов — по согласованию. Принимаем заявки.":auto?"Комнаты для приезжей бригады и два санузла в здании сервиса."
     :magnum?"В здании работает пункт выдачи. Уточните площадь и ставку."
-    :!river ? "Витрина, правое крыло и аренда каменных тандыров на кухне"
+    :!river ? "Витрина по пути в «Монетку». Перед входом — просторная парковка."
     : zone?.id==="islands" ? "Примерный план. Указана площадь всей зоны островов."
     : zone ? "Примерный план. Уточните площадь и условия аренды."
     : "Кафе, магазин, торговые залы и места для островов";

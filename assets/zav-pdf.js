@@ -88,7 +88,7 @@ export async function renderProposal({
 
   function titlePage() {
     label("АРЕНДА В ТЦ «ГЛОБУС»    /    ЗАВОДСКАЯ",left,102,10.5);
-    link("Фото на Яндекс Картах",routes.gallery,right-145,102,10.5);
+    link("Галерея объекта",visit.gallery,right-145,102,10.5);
     coverTitle("Аренда на Заводской",left,159,width,44);
     link(property.address,property.mapUrl,left,189,15);
     if(cover) {
@@ -263,7 +263,7 @@ export async function renderProposal({
       if(caption) copy(caption,left,end+1,width,10.5,muted,14);
     });
     if(pair[0].personal) label("Добавлено составителем КП",left,761,10.5,muted);
-    else link("Галерея объекта",site+"#photos",left,761);
+    else label("Фото с ИИ-ретушью",left,761,10.5,muted);
     link(visit.galleryLink,visit.gallery,right-206,761);
   }
   async function extraPage(item) {
@@ -276,7 +276,7 @@ export async function renderProposal({
     doc.addImage(image,info.fileType,left+(width-iw)/2,167+(473-ih)/2,iw,ih);
     label(item.badge,left,666,12);
     copy(item.caption,left,690,width,11,muted,15);
-    link("Фото на Яндекс Картах",visit.gallery,left,768);
+    link("Галерея объекта",visit.gallery,left,768);
   }
   function eventPage() {
     heading(eventTitle);

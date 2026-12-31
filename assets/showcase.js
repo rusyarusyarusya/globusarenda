@@ -1,3 +1,4 @@
+import {createArrival} from "./arrival.js";
 import {createKits, collectKit, forms, kitFile} from "./kits.js";
 import {createDetails} from "./detail-view.js";
 import {createFit} from "./room-fit.js";
@@ -45,12 +46,17 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
 
   function Modal({children, dismiss, title, keys, compact}) {
     const ref = useRef(null);
-    useEffect(() => {
+    React.useLayoutEffect(() => {
       const dialog = ref.current;
+      const trigger = document.activeElement;
       const oldOverflow = document.documentElement.style.overflow;
       dialog.showModal();
       document.documentElement.style.overflow = "hidden";
-      return () => { dialog.close(); document.documentElement.style.overflow = oldOverflow; };
+      return () => {
+        dialog.close();
+        document.documentElement.style.overflow = oldOverflow;
+        if(trigger?.isConnected) trigger.focus({preventScroll:true});
+      };
     }, []);
     return h("dialog",{className:compact?"gl-modal gl-compact":"gl-modal",ref,"aria-label":title,onCancel:dismiss,onKeyDown:keys,
       onClick:e=>{ if(e.target===e.currentTarget) dismiss(); }},
@@ -124,7 +130,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
       h("span",null,h("strong",null,title),h("small",null,label)),icon("send"));
     return h("div",{className:"gl-sources"},
       h("div",{className:"gl-source-head"},
-        h("h3",null,icon("camera"),"Фото, отзывы и дорога"),
+        h("h3",null,icon("camera"),"Как добраться и что говорят гости"),
         h("button",{className:"gl-inline","aria-expanded":open,"aria-controls":"gl-yandex-map",onClick:()=>toggle(!open)},icon("pin"),open?"Закрыть карту":"Карта на сайте")),
       h("div",{className:"gl-source-cards"},
         source(yandexPhotos,"Фото на Яндекс Картах","Фасад, вход и интерьер кафе"),
@@ -144,6 +150,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
   }
 
   const Look=createLook({React,asset,button,Modal});
+  const {Arrival,Square}=createArrival({React,asset,icon,Look});
   function Gallery({id, property, contacts=property}) {
     const isMain = id === "globus";
     const real = published[id] ?? [];
@@ -152,7 +159,7 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const tabs = [
       ...(restored.length ? [["retouched","Фасад",restored]] : []),
       ...(real.length ? [["photos","Фотографии",real]] : []),
-      ...(renders.length ? [["renders",isMain?"3D-виды":id==="magnum-1"?"План в 3D":"Визуализации",renders]] : []),
+      ...(renders.length ? [["renders",isMain?"Эскизы и 3D":id==="magnum-1"?"План в 3D":"Визуализации",renders]] : []),
     ];
     const [tab, choose] = useState(0);
     const [current, set] = useState(null);
@@ -160,31 +167,34 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
     const [startShow,autoplay]=useState(false);
     if (!tabs.length) return null;
     const [mode, , slides] = tabs[tab];
-    const shown = all ? slides : slides.slice(0,5);
+    const limit = isMain && mode==="renders" ? 6 : 5;
+    const shown = all ? slides : slides.slice(0,limit);
     const move = step => set(index => (index + slides.length + step) % slides.length);
-    const img = slide => h("img",{src:asset(slide[0]),loading:"lazy",alt:"",decoding:"async", draggable:false});
-    const label = mode==="retouched" ? "ИИ-ретушь" : mode==="photos" ? id==="autoservice"?"Кадр":"Фотография" : "Визуализация";
+    const img = slide => h("img",{src:asset(slide[0]),loading:"lazy",alt:slide[1],decoding:"async", draggable:false});
+    const label = mode==="renders"&&isMain&&slides[current]?.[0]==="zav-delivery.webp" ? "Реконструкция" : mode==="retouched" ? "ИИ-ретушь" : mode==="photos" ? id==="autoservice"?"Кадр":"Фотография" : "Визуализация";
     const active = slides[current];
     return h("section",{className:"wrap gl-gallery",id:isMain?"photos":"project-"+id+"/gallery","aria-label":"Галерея объекта"},
       h("div",{className:"gl-heading"},
         h("h2",null,isMain ? "Глобус на Заводской" : id==="autoservice"?"Автосервис":id==="abk"?"Бизнес-центр АБК":id==="magnum-1"?"Фасад и входы":property.name),
         (isMain||id==="naberezhnaya") && h(ShareButton,{id,contacts}),
         id==="abk"&&h("a",{className:"gl-inline",href:"#project-abk/facade",onClick:revisitStudy},icon("rotate"),"Фасад в 3D")),
-      isMain && !real.length && h(Sources,{property}),
+
       h("div",{className:"gl-gallery-head"},
         tabs.length>1 ? h("div",{className:"gl-switch",role:"group","aria-label":"Материалы объекта"},
           tabs.map((t,i)=>h("button",{key:t[0],"aria-pressed":tab===i,onClick:()=>{choose(i);expand(false);}},t[1]+" · "+t[2].length))) :
           h("h3",null,mode==="photos"?id==="autoservice"?"Съёмка на объекте":"Фотографии объекта":isMain?"3D-виды торгового центра":id==="abk"?"Фасад и кабинеты":id==="magnum-1"?"Два ракурса":"Виды по проекту"),
+        mode==="photos" && isMain && h("p",{className:"gl-lead"},"Фотографии с ИИ-ретушью. Детали окружения могут отличаться."),
         mode==="retouched" && h("p",{className:"gl-lead"},"По снимкам ",h("a",{href:property.mapUrl,target:"_blank",rel:"noreferrer",style:{textDecoration:"underline"}},"Яндекс Карт")," за 2025 год · ИИ-ретушь. Старая реклама убрана."),
         mode==="renders" && !isMain && h("p",{className:"gl-lead"},id==="abk"?"3D-эскизы по фотографии фасада. Расположение кабинетов показано для примера.":id==="magnum-1"?"Примерный план без масштаба. Точные размеры уточним на просмотре.":"Архитектурные визуализации. Вид здания после открытия может отличаться."),
         mode==="renders" && isMain && h("p",{className:"gl-lead"},"Выберите ракурс, чтобы рассмотреть его крупнее.")),
       slides.length>1 && h("button",{type:"button",className:"look-open",onClick:()=>{autoplay(true);set(0)}},
         h("svg",{width:14,height:14,viewBox:"0 0 14 14",fill:"currentColor","aria-hidden":true},h("path",{d:"M2 1v12l10-6Z"})),"Смотреть все · "+slides.length),
-      h("div",{className:"gl-tiles","data-mode":mode,"data-count":Math.min(5,shown.length)},
+      h("div",{className:"gl-tiles","data-mode":mode,"data-count":Math.min(limit,shown.length)},
         shown.map((slide,i)=>h("button",{"data-image":slide[0],key:slide[0],onClick:()=>{autoplay(false);set(i)},"aria-label":"Увеличить · "+slide[1]},
-          img(slide),h("span",null,slide[1],icon("expand"))))),
-      slides.length>5 && h("button",{className:"gl-more","aria-expanded":all,onClick:()=>expand(!all)},all ? "Свернуть галерею" : "Показать все кадры · "+slides.length,icon(all?"minus":"plus")),
-      isMain && real.length>0 && h(Sources,{property}),
+          img(slide),h("span",null,slide[0]==="zav-street.webp"?"Вид с улицы · архив":slide[0]==="zav-delivery.webp"?"Ворота · реконструкция":slide[1],icon("expand"))))),
+      slides.length>limit && h("button",{className:"gl-more","aria-expanded":all,onClick:()=>expand(!all)},all ? "Свернуть галерею" : "Показать все кадры · "+slides.length,icon(all?"minus":"plus")),
+      isMain && h(Square),
+      isMain && h(Sources,{property}),
       active && h(Look,{slides,index:current,set,move,label,startShow}));
   }
 
@@ -479,5 +489,5 @@ export function createShowcase({React, asset, Inquiry, Cards, saveFile, vcard}) 
 
   const AbkFiles=Kit;
   const ProjectStory=createStories({React,asset,Kit,Gallery,Cards,Inquiry,Modal,icon});
-  return {Kit,LegalLinks,EventPanel,RiverPage,ProjectStory,AbkFiles,Gallery,Attachments,Worksheet};
+  return {Arrival,Kit,LegalLinks,EventPanel,RiverPage,ProjectStory,AbkFiles,Gallery,Attachments,Worksheet};
 }

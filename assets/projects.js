@@ -15,7 +15,7 @@ export const projects = [
     tab: "Заводская",
     label: "Торговый центр",
     icon: "building",
-    art: "facade.png",
+    art: "zav-entry.webp",
   },
   {
     id: "magnum-1",

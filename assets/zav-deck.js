@@ -127,7 +127,7 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
   cover.text("Витрина у «Монетки»\nи правое крыло по запросу",39,318,336,62,20,{color:ink});
   cover.box(38,391,266,45,ink);
   cover.text("Обсудить просмотр",38,391,266,45,16,{...center,color:white,url:kit.email});
-  cover.text("Фото на Яндекс Картах",39,446,260,26,15,{...bold,url:visit.gallery});
+  cover.text("Фотографии на сайте",39,446,260,26,15,{...bold,url:visit.gallery});
   if(first) {
     showPhoto(cover,media,first,437,68,485,325);
     cover.text(first.title,437,396,485,34,15,{...bold,align:"r"});
@@ -237,7 +237,7 @@ export async function buildZavDeck({Slide,packSlides},property,options) {
   checklist.text("Скачать лист вопросов",666,79,250,33,15,{bold:true,color:green,url:web+"Globus-brief-globus.pdf",align:"r"});
   checklist.box(38,136,315,342,ink);
   checklist.text(visit.galleryTitle,52,147,287,34,19,{...center,color:white});
-  checklist.image("gallery.png","Снимки на Яндекс Картах",98,193,195,195,visit.gallery);
+  checklist.image("gallery.png","Галерея на сайте",98,193,195,195,visit.gallery);
   checklist.box(51,406,289,52,gold);
   checklist.text(visit.galleryLink,51,406,289,52,14,{...center,url:visit.gallery});
   visit.checklist.forEach(([title,text],i)=>{

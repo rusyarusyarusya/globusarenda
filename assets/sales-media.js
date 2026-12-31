@@ -1,15 +1,16 @@
 // Shared source for Zavodskaya proposal pages. The renders manifest is
 // intentionally separate. A map link never downloads third-party photos.
-import {photos, yandexPhotos} from "./media.js";
+import {photos} from "./media.js";
+import {publicLink} from "./public-link.js";
 import QR from "./browser-Mfnuq5tu.js";
 
 export const visit = {
   heading: "Перед просмотром",
   photoHeading: pair => pair[0].personal ? "Фото к запросу" : "Фотографии объекта",
-  gallery: yandexPhotos,
-  galleryTitle: "Снимки посетителей",
-  galleryText: "Посмотрите фасад и зал кафе в карточке «Глобуса».",
-  galleryLink: "Открыть фото на Яндекс Картах",
+  gallery: publicLink("globus")+"#photos",
+  galleryTitle: "Фотографии центра",
+  galleryText: "Перед входом просторная парковка и благоустроенная площадка с лавочками.",
+  galleryLink: "Открыть галерею",
   zones: [
     {
       title: "Зона 1 · Витрина в коридоре",
